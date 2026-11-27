@@ -133,7 +133,7 @@ alter table config enable row level security;
 drop policy if exists perfis_ler on perfis;
 create policy perfis_ler on perfis for select using (id = auth.uid() or eh_admin());
 drop policy if exists perfis_editar on perfis;
-create policy perfis_editar on perfis for update using (id = auth.uid()) with check (id = auth.uid() and admin = (select admin from perfis where id = auth.uid()));
+create policy perfis_editar on perfis for update using (id = auth.uid()) with check (id = auth.uid() and admin = public.eh_admin());
 
 drop policy if exists ass_ler on assinaturas;
 create policy ass_ler on assinaturas for select using (user_id = auth.uid() or eh_admin());
@@ -154,6 +154,19 @@ drop policy if exists cfg_ler on config;
 create policy cfg_ler on config for select using (true);
 drop policy if exists cfg_admin on config;
 create policy cfg_admin on config for update using (eh_admin()) with check (eh_admin());
+
+-- Permissões da API (necessário quando o projeto não expõe tabelas novas automaticamente)
+grant usage on schema public to anon, authenticated;
+grant select on public.config to anon, authenticated;
+grant select, update on public.perfis to authenticated;
+grant select on public.assinaturas to authenticated;
+grant select, insert on public.pedidos_pix to authenticated;
+grant select, insert, delete on public.jogos to authenticated;
+grant select on public.resultados to authenticated;
+grant update on public.config to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant execute on function public.eh_admin(), public.assinante_ativo(), public.aprovar_pix(bigint, boolean), public.admin_definir(uuid, text, int) to authenticated;
 
 -- Para se tornar admin, rode UMA vez, trocando o e-mail:
 -- update perfis set admin = true where email = 'SEU_EMAIL_AQUI';
