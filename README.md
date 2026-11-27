@@ -49,5 +49,4 @@ supabase secrets set MP_WEBHOOK_SECRET=SUA_ASSINATURA_SECRETA_DO_WEBHOOK
 3. No painel admin, clique em **Atualizar resultados agora** (carrega o histórico) e preencha preço e chave Pix em **Configurações**.
 
 ### 5. Atualização automática dos resultados
-No GitHub: **Settings > Secrets and variables > Actions**, crie `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
-O workflow `Atualizar resultados` roda todo dia às 21:30 e 23:30 (Brasília).
+O workflow `Atualizar resultados` roda todo dia às 21:30 e 23:30 (Brasília), usando a URL e a chave pública de `js/config.js`.

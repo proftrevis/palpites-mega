@@ -1,4 +1,5 @@
-# Atualiza os resultados da Mega-Sena todo dia à noite (horário de Brasília)
+# Atualiza os resultados da Mega-Sena todo dia à noite (horário de Brasília).
+# Usa a URL e a chave pública que já estão em js/config.js (nenhum segredo necessário).
 name: Atualizar resultados
 on:
   schedule:
@@ -9,10 +10,9 @@ jobs:
   atualizar:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Chamar a função do Supabase
-        env:
-          URL: ${{ secrets.SUPABASE_URL }}
-          KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          if [ -z "$URL" ]; then echo "Configure os secrets SUPABASE_URL e SUPABASE_ANON_KEY"; exit 0; fi
+          URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' js/config.js | head -1)
+          KEY=$(grep -o 'eyJ[A-Za-z0-9._-]*' js/config.js | head -1)
           curl -sS --fail -X POST "$URL/functions/v1/resultados?quantos=50" -H "Authorization: Bearer $KEY" -H "apikey: $KEY"
