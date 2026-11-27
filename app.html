@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Palpites Mega-Sena</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Great+Vibes&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
+<link rel="icon" href="img/icone.png">
+<meta name="theme-color" content="#04140c">
 </head>
 <body>
 <header class="hero">
@@ -14,7 +16,7 @@
   <div class="topo"><span></span><div class="usuario"><span id="uEmail"></span><a id="lnkAdmin" class="lnk" href="admin.html" hidden>Painel admin</a><button id="btnSair" class="lnk">Sair</button></div></div>
   <div class="hero-in">
     <div>
-      <div class="marca"><i></i>Auxiliar de jogos</div>
+      <div class="marca"><i></i>Palpites Mega com o Lucky</div>
       <h1>Palpites da Mega-Sena</h1>
       <p class="sub">Palpites pela frequência recente, fechamentos com garantia, conferidor e estatísticas, tudo num só lugar.</p>
       <div class="acoes">
@@ -143,7 +145,11 @@
       <h2>Sua assinatura</h2>
       <p class="desc" id="assStatus">Carregando...</p>
       <div id="assPlanos" hidden>
-        <p class="preco"><span id="assPreco">—</span> <small>por mês</small></p>
+        <p class="preco"><span id="assDe" class="de" hidden></span> <span id="assPreco">—</span> <small>por mês</small></p>
+        <div class="desconto" id="assComp">
+          <p><b>Ganhe desconto:</b> compartilhe o site com o Lucky e pague <b id="assPrecoComp">R$ 12,90</b> por mês.</p>
+          <div id="assRedes"></div>
+        </div>
         <div class="grid2" style="margin-top:16px">
           <div class="card" style="box-shadow:none">
             <h2>Cartão (Mercado Pago)</h2>
@@ -169,6 +175,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/comum.js"></script>
+<script src="js/compartilhar.js"></script>
 <script>
 (async () => {
 const HIST = 100;
@@ -469,16 +476,24 @@ $("multTab").innerHTML = Array.from({ length: 15 }, (_, i) => i + 6).map(n => {
 // ---------- login, assinatura e início
 let usuario = null;
 $("btnSair").onclick = async () => { await sb.auth.signOut(); location.href = "index.html"; };
-async function telaAssinatura(ativo) {
+let ultimoAtivo = false;
+async function telaAssinatura(ativo = ultimoAtivo) {
+  ultimoAtivo = ativo;
   const cfg = await lerConfig();
   const { data: a } = await sb.from("assinaturas").select("*").eq("user_id", usuario.id).maybeSingle();
   const st = a?.status || "inativa";
   const fim = a?.expira_em ? ` até ${dataBR(a.expira_em)}` : "";
   const txt = { ativa: `Ativa${fim} (${a?.metodo || ""}).`, cancelada: `Cancelada; acesso${fim}.`, pendente: "Aguardando confirmação do pagamento.", bloqueada: "Bloqueada. Fale com o suporte.", inativa: "Você ainda não tem uma assinatura ativa." }[st] || st;
   $("assStatus").innerHTML = `<span class="selo ${esc(st)}">${esc(st)}</span> ${esc(txt)}`;
-  $("assPreco").textContent = brl(cfg.preco_mensal);
+  const { data: perfil } = await sb.from("perfis").select("compartilhou_em").eq("id", usuario.id).maybeSingle();
+  const comp = await sincronizarCompartilhamento(perfil);
+  cfg.preco = comp ? cfg.preco_compartilhado || cfg.preco_mensal : cfg.preco_mensal;
+  $("assPreco").textContent = brl(cfg.preco);
+  $("assDe").hidden = !comp; $("assDe").textContent = brl(cfg.preco_mensal);
+  $("assPrecoComp").textContent = brl(cfg.preco_compartilhado || cfg.preco_mensal);
+  $("assComp").hidden = comp;
   $("pixDias").textContent = cfg.dias_pix || "30";
-  $("pixDados").innerHTML = cfg.chave_pix ? `Chave Pix: <b>${esc(cfg.chave_pix)}</b><br>Favorecido: ${esc(cfg.nome_pix || "")}<br>Valor: <b>${brl(cfg.preco_mensal)}</b>` : "Chave Pix ainda não configurada.";
+  $("pixDados").innerHTML = cfg.chave_pix ? `Chave Pix: <b>${esc(cfg.chave_pix)}</b><br>Favorecido: ${esc(cfg.nome_pix || "")}<br>Valor: <b>${brl(cfg.preco)}</b>` : "Chave Pix ainda não configurada.";
   $("assPlanos").hidden = st === "bloqueada" || (ativo && st === "ativa" && a?.metodo === "mercadopago");
   const { data: ped } = await sb.from("pedidos_pix").select("status,criado_em").eq("user_id", usuario.id).eq("status", "aguardando").limit(1);
   if (ped?.length) $("pixMsg").textContent = `Pix avisado em ${dataBR(ped[0].criado_em)}, aguardando aprovação.`;
@@ -491,9 +506,11 @@ $("btnMP").onclick = async () => {
   if (error || !data?.link) { $("mpMsg").className = "msg erro"; $("mpMsg").textContent = "Não consegui iniciar o pagamento. Tente de novo ou use Pix."; $("btnMP").disabled = false; return; }
   location.href = data.link;
 };
+montarCompartilhar($("assRedes"));
+document.addEventListener("compartilhou", () => telaAssinatura());
 $("btnPix").onclick = async () => {
-  const cfg = await lerConfig();
-  const { error } = await sb.from("pedidos_pix").insert({ user_id: usuario.id, valor: Number(cfg.preco_mensal), observacao: $("pixObs").value.slice(0, 200) });
+  const cfg = await telaAssinatura();
+  const { error } = await sb.from("pedidos_pix").insert({ user_id: usuario.id, valor: Number(cfg.preco), observacao: $("pixObs").value.slice(0, 200) });
   $("pixMsg").className = error ? "msg erro" : "msg ok";
   $("pixMsg").textContent = error ? "Não consegui registrar: " + error.message : "Recebido! Seu acesso será liberado assim que o Pix for conferido.";
 };

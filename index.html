@@ -5,31 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Palpites Mega-Sena</title>
 <meta name="description" content="Palpites pela frequência recente, fechamentos com garantia, conferidor e estatísticas da Mega-Sena.">
+<meta property="og:title" content="Palpites Mega com o Lucky">
+<meta property="og:description" content="Palpites, fechamentos com garantia e conferidor da Mega-Sena.">
+<meta property="og:image" content="https://proftrevis.github.io/palpites-mega/img/compartilhar.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Great+Vibes&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
+<link rel="icon" href="img/icone.png">
+<meta name="theme-color" content="#04140c">
 </head>
 <body>
 <div id="avisoCfg" class="aviso-cfg" hidden>Site ainda não configurado: preencha js/config.js com os dados do Supabase.</div>
-<header class="hero" style="padding-bottom:56px">
-  <svg class="fundo" viewBox="0 0 200 200" aria-hidden="true"><g fill="#fff"><circle cx="60" cy="60" r="34"/><circle cx="140" cy="70" r="24"/><circle cx="110" cy="140" r="40"/><circle cx="40" cy="150" r="16"/></g></svg>
+<header class="hero landing">
   <div class="hero-in">
     <div>
-      <div class="marca"><i></i>Auxiliar de jogos</div>
-      <h1>Organize e analise seus jogos da Mega-Sena</h1>
-      <p class="sub">Palpites pela frequência recente, fechamentos de 12 dezenas com garantia de quadra e quina, conferidor automático, simulador histórico e estatísticas sempre atualizadas.</p>
-      <div class="acoes"><a href="#entrar"><button class="claro">Entrar ou criar conta</button></a><span id="precoHero" style="color:#d4f1e3;font-weight:700"></span></div>
+      <div class="marca"><i></i>Palpites Mega com o Lucky</div>
+      <span class="script">seu coelho da sorte</span>
+      <h1>Palpites Mega</h1>
+      <span class="tarja">Mega-Sena organizada</span>
+      <p class="sub" style="margin-top:14px">Palpites pela frequência recente, fechamentos de 12 dezenas com garantia de quadra e quina, conferidor automático, simulador histórico e estatísticas sempre atualizadas.</p>
+      <div class="acoes"><a href="#entrar"><button class="claro">Entrar ou criar conta</button></a><a href="#desconto"><button class="vidro">Quero o desconto</button></a></div>
+      <p class="preco-hero" id="precoHero"></p>
     </div>
-    <div class="ultimo"><span>Exemplo de palpite</span><div><span class="bola">04</span><span class="bola">19</span><span class="bola">22</span><span class="bola">28</span><span class="bola">37</span><span class="bola">53</span></div></div>
   </div>
 </header>
 <main style="padding-top:28px">
   <section class="aba">
     <div class="lista-feat">
-      <div><b>Palpites inteligentes</b><p>6 jogos com 36 dezenas diferentes, com peso para as que mais saíram e filtros opcionais de pares e soma.</p></div>
-      <div><b>Fechamentos com garantia</b><p>Escolha 12 dezenas e receba de 6 a 132 jogos com garantia matemática de quadra ou quina.</p></div>
-      <div><b>Conferidor e simulador</b><p>Salve seus jogos, confira cada concurso e veja quanto eles teriam premiado no histórico.</p></div>
-      <div><b>Estatísticas e bolão</b><p>Atrasos, pares e ímpares, soma das dezenas, calculadora de bolão e comparação com apostas múltiplas.</p></div>
+      <div><i>🎯</i><b>Palpites inteligentes</b><p>6 jogos com 36 dezenas diferentes, com peso para as que mais saíram e filtros opcionais de pares e soma.</p></div>
+      <div><i>🔒</i><b>Fechamentos com garantia</b><p>Escolha 12 dezenas e receba de 6 a 132 jogos com garantia matemática de quadra ou quina.</p></div>
+      <div><i>✅</i><b>Conferidor e simulador</b><p>Salve seus jogos, confira cada concurso e veja quanto eles teriam premiado no histórico.</p></div>
+      <div><i>📊</i><b>Estatísticas e bolão</b><p>Atrasos, pares e ímpares, soma das dezenas, calculadora de bolão e comparação com apostas múltiplas.</p></div>
+    </div>
+
+    <div class="card desconto" id="desconto">
+      <div class="comp">
+        <div>
+          <span class="tarja">Desconto de divulgação</span>
+          <h2>Compartilhe e pague menos</h2>
+          <p>Mostre o Lucky para os amigos em qualquer rede social e assine por um preço especial, todo mês.</p>
+          <div class="valores"><s id="precoDe">R$ 19,90</s><b id="precoPor">R$ 12,90</b><small>por mês</small></div>
+          <div id="redes"></div>
+          <p class="ok-desc">Desconto liberado! Crie sua conta neste navegador e o preço especial já aparece na assinatura.</p>
+        </div>
+        <img src="img/compartilhar.jpg" alt="Arte do Lucky para compartilhar" loading="lazy" width="896" height="1120">
+      </div>
     </div>
 
     <div class="card" id="entrar">
@@ -53,16 +74,18 @@
         <div>
           <h2>Plano mensal</h2>
           <p class="preco"><span id="preco">—</span> <small>por mês</small></p>
-          <p class="desc">Cartão com renovação automática pelo Mercado Pago, ou Pix. Cancele quando quiser.</p>
+          <p class="desc">Cartão com renovação automática pelo Mercado Pago, ou Pix. Cancele quando quiser. Quem compartilha o site paga <b id="precoComp2">R$ 12,90</b>.</p>
           <p class="aviso">Este serviço organiza e analisa jogos; não aumenta a chance de ganhar. Cada sorteio é independente e toda combinação tem a mesma chance, 1 em 50.063.860. Proibido para menores de 18 anos. Jogue com moderação.</p>
         </div>
       </div>
     </div>
   </section>
 </main>
+<footer class="rodape">Palpites Mega não tem ligação com a Caixa. Proibido para menores de 18 anos. Jogue com responsabilidade.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/comum.js"></script>
+<script src="js/compartilhar.js"></script>
 <script>
 (async () => {
 const $ = id => document.getElementById(id);
@@ -87,8 +110,14 @@ $("mEnt").onclick = () => setModo("entrar");
 const msg = (t, ok) => { $("msg").textContent = t; $("msg").className = "msg " + (ok ? "ok" : "erro"); };
 
 const cfg = await lerConfig();
+const pComp = cfg.preco_compartilhado || cfg.preco_mensal;
 $("preco").textContent = brl(cfg.preco_mensal);
-$("precoHero").textContent = `A partir de ${brl(cfg.preco_mensal)} por mês`;
+$("precoDe").textContent = brl(cfg.preco_mensal);
+$("precoPor").textContent = $("precoComp2").textContent = brl(pComp);
+$("precoHero").innerHTML = `<s>${brl(cfg.preco_mensal)}</s> <b>${brl(pComp)}</b> por mês compartilhando`;
+montarCompartilhar($("redes"));
+const marcar = () => $("desconto").classList.toggle("liberado", jaCompartilhou());
+marcar(); document.addEventListener("compartilhou", marcar);
 
 sb.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") setModo("nova"); });
 if (recuperando) setModo("nova");

@@ -8,6 +8,7 @@ create table if not exists public.perfis (
   email text,
   nome text,
   admin boolean not null default false,
+  compartilhou_em timestamptz,
   criado_em timestamptz not null default now()
 );
 
@@ -55,6 +56,7 @@ create table if not exists public.config (
 );
 insert into public.config(chave, valor) values
   ('preco_mensal','19.90'),
+  ('preco_compartilhado','12.90'),
   ('dias_pix','30'),
   ('chave_pix',''),
   ('nome_pix','')
@@ -170,3 +172,7 @@ grant execute on function public.eh_admin(), public.assinante_ativo(), public.ap
 
 -- Para se tornar admin, rode UMA vez, trocando o e-mail:
 -- update perfis set admin = true where email = 'SEU_EMAIL_AQUI';
+
+-- Desconto por compartilhamento (para bancos criados antes desta versão)
+alter table public.perfis add column if not exists compartilhou_em timestamptz;
+insert into public.config(chave, valor) values ('preco_compartilhado','12.90') on conflict do nothing;

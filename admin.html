@@ -6,8 +6,10 @@
 <meta name="robots" content="noindex">
 <title>Painel admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Great+Vibes&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
+<link rel="icon" href="img/icone.png">
+<meta name="theme-color" content="#04140c">
 </head>
 <body>
 <header class="hero" style="padding-bottom:70px">
@@ -54,6 +56,7 @@
       <h2>Configurações</h2>
       <form id="fCfg" class="form">
         <label>Preço mensal (R$)<input id="cPreco" type="number" step="0.01" min="1" required></label>
+        <label>Preço com desconto de compartilhamento (R$)<input id="cPrecoComp" type="number" step="0.01" min="1" required></label>
         <label>Dias liberados por Pix<input id="cDias" type="number" min="1" max="366" required></label>
         <label>Chave Pix<input id="cChave" maxlength="120"></label>
         <label>Nome do favorecido<input id="cNome" maxlength="120"></label>
@@ -108,7 +111,7 @@ async function carregar() {
     <td><div class="acoes-mini"><button data-pix="${x.id}" data-ok="1">Aprovar</button><button class="perigo" data-pix="${x.id}" data-ok="0">Recusar</button></div></td></tr>`).join("") : '<tr><td colspan="5" class="m">Nenhum Pix aguardando.</td></tr>';
   $("tPixHist").innerHTML = (px || []).filter(x => x.status !== "aguardando").slice(0, 30).map(x => `<tr><td>${dataBR(x.decidido_em)}</td><td>${nome(x.user_id)}</td><td class="n">${brl(x.valor)}</td><td><span class="selo ${esc(x.status)}">${esc(x.status)}</span></td></tr>`).join("");
   desenharUsuarios();
-  $("cPreco").value = cfg.preco_mensal; $("cDias").value = cfg.dias_pix; $("cChave").value = cfg.chave_pix || ""; $("cNome").value = cfg.nome_pix || "";
+  $("cPreco").value = cfg.preco_mensal; $("cPrecoComp").value = cfg.preco_compartilhado || "12.90"; $("cDias").value = cfg.dias_pix; $("cChave").value = cfg.chave_pix || ""; $("cNome").value = cfg.nome_pix || "";
 }
 function desenharUsuarios() {
   const q = $("busca").value.toLowerCase();
@@ -144,7 +147,7 @@ $("tUsu").onclick = async e => {
 function alertar(t) { $("usuMsg").textContent = t; }
 $("fCfg").onsubmit = async e => {
   e.preventDefault();
-  const linhas = [["preco_mensal", $("cPreco").value], ["dias_pix", $("cDias").value], ["chave_pix", $("cChave").value.trim()], ["nome_pix", $("cNome").value.trim()]];
+  const linhas = [["preco_mensal", $("cPreco").value], ["preco_compartilhado", $("cPrecoComp").value], ["dias_pix", $("cDias").value], ["chave_pix", $("cChave").value.trim()], ["nome_pix", $("cNome").value.trim()]];
   const erros = [];
   for (const [chave, valor] of linhas) { const { error } = await sb.from("config").update({ valor }).eq("chave", chave); if (error) erros.push(error.message); }
   $("cfgMsg").className = erros.length ? "msg erro" : "msg ok";

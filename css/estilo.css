@@ -1,15 +1,15 @@
-:root{color-scheme:light dark;
---bg:light-dark(#eef3f0,#0a120e);--card:light-dark(#ffffff,#121d17);--ink:light-dark(#0f2219,#e7f1eb);--soft:light-dark(#5f7268,#93a99c);
+:root{color-scheme:dark;
+--bg:light-dark(#eef3f0,#06100b);--card:light-dark(#ffffff,#0e1b14);--ink:light-dark(#0f2219,#e7f1eb);--soft:light-dark(#5f7268,#93a99c);
 --linha:light-dark(#e1e9e4,#22322a);--verde:#1a9b63;--verde-esc:#0c5a39;--verde-claro:light-dark(#e6f5ed,#163526);--ouro:#f4b740;
 --sombra:light-dark(0 1px 2px rgba(15,34,25,.06),0 0 0 transparent),light-dark(0 8px 24px rgba(15,34,25,.07),0 0 0 transparent)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(1200px 400px at 85% -10%,#26c27f 0,transparent 60%),linear-gradient(160deg,#0f6e46,#083d27 70%);padding:28px max(5vw,16px) 84px}
+body{margin:0;background:radial-gradient(900px 500px at 100% 0,rgba(244,183,64,.07),transparent 60%),radial-gradient(800px 600px at 0 30%,rgba(26,155,99,.10),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Manrope,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(90deg,#04140c 0,rgba(4,20,12,.94) 45%,rgba(4,20,12,.35) 80%),url(../img/hero.jpg) center right/cover no-repeat,#04140c;border-bottom:1px solid rgba(244,183,64,.25);padding:28px max(5vw,16px) 84px}
 .hero svg.fundo{position:absolute;right:-60px;top:-40px;width:420px;height:420px;opacity:.12;pointer-events:none}
 .hero-in{position:relative;max-width:1080px;margin:0 auto;display:grid;gap:22px;grid-template-columns:minmax(0,1fr) auto;align-items:end}
 .marca{display:flex;align-items:center;gap:10px;font-weight:700;opacity:.9;font-size:15px}
-.marca i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfeeda 40%,#3fc28e)}
-h1{margin:14px 0 6px;font-size:clamp(32px,5.4vw,52px);line-height:1.04;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.marca i{width:34px;height:34px;border-radius:50%;background:url(../img/lucky.jpg) center 20%/170% no-repeat;box-shadow:0 0 0 2px #f4b740,0 0 16px rgba(244,183,64,.5)}
+h1{margin:14px 0 6px;font:400 clamp(44px,7vw,84px)/.92 Anton,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase;background:linear-gradient(180deg,#fff6d6 0,#f4c95d 45%,#c98a12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(244,183,64,.25));text-wrap:balance}
 .hero p.sub{margin:0;max-width:52ch;color:#d4f1e3}
 .ultimo{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:20px;padding:16px 18px}
 .ultimo>span{display:block;font-size:13px;color:#cdebdc;margin-bottom:10px}
@@ -19,7 +19,7 @@ h1{margin:14px 0 6px;font-size:clamp(32px,5.4vw,52px);line-height:1.04;font-weig
 #status .erro{color:#ffd9d2;font-weight:700}
 button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--verde);color:#fff;cursor:pointer;transition:transform .15s,background .15s}
 button:hover:not(:disabled){transform:translateY(-1px)}
-button.claro{background:#fff;color:var(--verde-esc)}
+button.claro{background:linear-gradient(180deg,#ffd978,#f4b740 55%,#d9930f);color:#2b1d00;box-shadow:0 6px 22px rgba(244,183,64,.35),inset 0 1px 0 rgba(255,255,255,.6)}
 button.vidro{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)}
 button.sec{background:var(--verde-claro);color:light-dark(var(--verde-esc),#7fe0b2)}
 button:focus-visible,textarea:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
@@ -27,11 +27,11 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 nav.abas{position:sticky;top:0;z-index:5;max-width:1080px;margin:-56px auto 0;padding:8px max(5vw,16px) 0}
 .abas div{display:flex;gap:4px;padding:5px;border-radius:16px;background:var(--card);box-shadow:var(--sombra);border:1px solid var(--linha);overflow-x:auto}
 .abas a{flex:1 0 auto;text-align:center;text-decoration:none;color:var(--soft);font-weight:700;padding:10px 16px;border-radius:12px;white-space:nowrap}
-.abas a[aria-current=page]{background:var(--verde);color:#fff}
+.abas a[aria-current=page]{background:linear-gradient(180deg,#ffd978,#f4b740);color:#2b1d00}
 main{max-width:1080px;margin:0 auto;padding:18px max(5vw,16px) 48px}
 section.aba{display:grid;gap:18px}
 section.aba[hidden]{display:none}
-.card{background:var(--card);border:1px solid var(--linha);border-radius:20px;padding:22px;box-shadow:var(--sombra)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%),var(--card);border:1px solid var(--linha);border-radius:20px;padding:22px;box-shadow:var(--sombra)}
 .card h2{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
 .desc{margin:0 0 16px;color:var(--soft);font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -95,7 +95,7 @@ select,input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:0 
 .scroll{overflow-x:auto}
 pre.share{white-space:pre-wrap;background:var(--bg);border:1px solid var(--linha);border-radius:14px;padding:12px;font:14px/1.5 Consolas,monospace;margin:12px 0 0}
 .m{color:var(--soft);font-size:14px}
-@media(max-width:720px){.hero-in{grid-template-columns:1fr}.hero{padding-bottom:80px}}
+@media(max-width:720px){.hero-in{grid-template-columns:1fr}.hero{padding-bottom:80px;background:linear-gradient(0deg,#04140c 20%,rgba(4,20,12,.75)),url(../img/hero.jpg) center right/cover no-repeat,#04140c}}
 @media(max-width:600px){.abas a{padding:10px 6px;font-size:14px}.freq,.grade{grid-template-columns:repeat(6,minmax(0,1fr))}.bola{width:40px;height:40px;font-size:16px}.card{padding:18px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 
@@ -119,3 +119,37 @@ pre.share{white-space:pre-wrap;background:var(--bg);border:1px solid var(--linha
 .acoes-mini{display:flex;gap:6px;flex-wrap:wrap}.acoes-mini button{min-height:34px;padding:0 10px;font-size:13px;border-radius:9px}
 button.perigo{background:light-dark(#fdeaea,#3a1717);color:light-dark(#a32020,#ff9b9b)}
 .aviso-cfg{background:#c0392b;color:#fff;padding:10px 16px;text-align:center;font-weight:700}
+
+/* ---- Lucky: landing, desconto, compartilhar ---- */
+.script{font:italic 400 clamp(26px,3.4vw,40px)/1 "Great Vibes",cursive;color:#ffe9a8;display:block;margin:12px 0 -6px;text-shadow:0 2px 12px rgba(244,183,64,.4)}
+.tarja{display:inline-block;background:var(--verde);color:#fff;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px;padding:6px 12px;border-radius:6px;box-shadow:0 0 24px rgba(26,155,99,.5)}
+.hero.landing{padding-top:22px;padding-bottom:70px;min-height:min(80vh,660px);display:grid;align-content:center;background:linear-gradient(90deg,#04140c 0,rgba(4,20,12,.9) 36%,rgba(4,20,12,0) 66%),url(../img/hero.jpg) center right/cover no-repeat,#04140c}
+.hero.landing .hero-in{grid-template-columns:minmax(0,640px)}
+.hero .sub{color:#d9eadf}
+.preco-hero{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:16px;font-weight:700;color:#d9eadf}
+.preco-hero s{color:#9fb5a8}.preco-hero b{font-size:28px;color:#ffd978}
+.de{font-size:22px;color:var(--soft);text-decoration:line-through;font-weight:700}
+.desconto{position:relative;overflow:hidden;border-radius:20px;padding:20px;margin:16px 0;background:radial-gradient(500px 200px at 100% 0,rgba(244,183,64,.22),transparent 60%),linear-gradient(135deg,#123d2a,#0a1f15);border:1px solid rgba(244,183,64,.4)}
+.desconto p{margin:0 0 12px}.desconto[hidden]{display:none}
+.comp{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:center}
+.comp img{width:100%;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px rgba(244,183,64,.35);transform:rotate(2deg)}
+.comp h2{font:400 clamp(30px,4vw,46px)/1 Anton,Impact,sans-serif;text-transform:uppercase;color:#ffd978;margin:8px 0}
+.comp .valores{display:flex;align-items:baseline;gap:12px;margin:6px 0 14px;flex-wrap:wrap}
+.comp .valores s{font-size:24px;color:var(--soft)}.comp .valores b{font-size:52px;line-height:1;color:#ffd978;font-weight:800}
+.redes{display:flex;flex-wrap:wrap;gap:8px}
+.rede{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;color:#fff;border:0;cursor:pointer}
+.rede.wa{background:#1fa855}.rede.fb{background:#1b6fe0}.rede.x{background:#222;border:1px solid #444}.rede.tg{background:#2a9bd8}
+.rede.ig{background:linear-gradient(45deg,#f9a825,#e1306c 50%,#833ab4)}.rede.arte{background:transparent;border:1px solid rgba(244,183,64,.6);color:#ffd978}
+.ok-desc{display:none;margin-top:12px;font-weight:800;color:#7fe0b2}.liberado .ok-desc{display:block}
+.lista-feat div{background:linear-gradient(180deg,rgba(244,183,64,.06),transparent 50%),var(--card);transition:transform .2s,border-color .2s}
+.lista-feat div:hover{transform:translateY(-3px);border-color:rgba(244,183,64,.45)}
+.lista-feat i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;margin-bottom:10px;font-style:normal;font-size:22px;background:radial-gradient(circle at 35% 30%,#ffe39a,#f4b740 45%,#a86d00);box-shadow:0 4px 16px rgba(244,183,64,.3)}
+.rodape{max-width:1080px;margin:0 auto;padding:10px max(5vw,16px) 40px;color:var(--soft);font-size:13px;text-align:center}
+@media(max-width:720px){.comp{grid-template-columns:1fr}.comp img{max-width:280px;margin:0 auto}.hero.landing{background:linear-gradient(0deg,#04140c 30%,rgba(4,20,12,.85) 55%,rgba(4,20,12,.1) 100%),url(../img/hero.jpg) 75% 0/auto 62% no-repeat,#04140c;align-content:end;min-height:88vh}}
+[hidden]{display:none!important}
+.hero.landing .hero-in{max-width:1180px;width:100%;grid-template-columns:minmax(0,560px)}
+.lista-feat{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.comp{grid-template-columns:minmax(0,1fr) minmax(0,260px)}
+.comp img{height:auto}
+.hero svg.fundo{display:none}
+.hero h1{font-size:clamp(40px,6vw,72px)}

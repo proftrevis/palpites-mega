@@ -13,7 +13,9 @@ Deno.serve(async (req) => {
   if (!user) return json({ erro: "faça login" }, 401);
 
   const { data: cfg } = await admin.from("config").select("chave,valor");
-  const preco = Number(cfg?.find((c) => c.chave === "preco_mensal")?.valor ?? "19.90");
+  const valor = (k: string, padrao: string) => Number(cfg?.find((c) => c.chave === k)?.valor || padrao);
+  const { data: perfil } = await admin.from("perfis").select("compartilhou_em").eq("id", user.id).maybeSingle();
+  const preco = perfil?.compartilhou_em ? valor("preco_compartilhado", "12.90") : valor("preco_mensal", "19.90");
   const voltar = Deno.env.get("SITE_URL") ?? "https://example.com";
 
   const r = await fetch("https://api.mercadopago.com/preapproval", {
