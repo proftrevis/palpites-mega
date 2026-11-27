@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palpites Mega-Sena</title>
+<meta name="description" content="Palpites pela frequência recente, fechamentos com garantia, conferidor e estatísticas da Mega-Sena.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<div id="avisoCfg" class="aviso-cfg" hidden>Site ainda não configurado: preencha js/config.js com os dados do Supabase.</div>
+<header class="hero" style="padding-bottom:56px">
+  <svg class="fundo" viewBox="0 0 200 200" aria-hidden="true"><g fill="#fff"><circle cx="60" cy="60" r="34"/><circle cx="140" cy="70" r="24"/><circle cx="110" cy="140" r="40"/><circle cx="40" cy="150" r="16"/></g></svg>
+  <div class="hero-in">
+    <div>
+      <div class="marca"><i></i>Auxiliar de jogos</div>
+      <h1>Organize e analise seus jogos da Mega-Sena</h1>
+      <p class="sub">Palpites pela frequência recente, fechamentos de 12 dezenas com garantia de quadra e quina, conferidor automático, simulador histórico e estatísticas sempre atualizadas.</p>
+      <div class="acoes"><a href="#entrar"><button class="claro">Entrar ou criar conta</button></a><span id="precoHero" style="color:#d4f1e3;font-weight:700"></span></div>
+    </div>
+    <div class="ultimo"><span>Exemplo de palpite</span><div><span class="bola">04</span><span class="bola">19</span><span class="bola">22</span><span class="bola">28</span><span class="bola">37</span><span class="bola">53</span></div></div>
+  </div>
+</header>
+<main style="padding-top:28px">
+  <section class="aba">
+    <div class="lista-feat">
+      <div><b>Palpites inteligentes</b><p>6 jogos com 36 dezenas diferentes, com peso para as que mais saíram e filtros opcionais de pares e soma.</p></div>
+      <div><b>Fechamentos com garantia</b><p>Escolha 12 dezenas e receba de 6 a 132 jogos com garantia matemática de quadra ou quina.</p></div>
+      <div><b>Conferidor e simulador</b><p>Salve seus jogos, confira cada concurso e veja quanto eles teriam premiado no histórico.</p></div>
+      <div><b>Estatísticas e bolão</b><p>Atrasos, pares e ímpares, soma das dezenas, calculadora de bolão e comparação com apostas múltiplas.</p></div>
+    </div>
+
+    <div class="card" id="entrar">
+      <div class="grid2">
+        <div>
+          <h2 id="formTit">Entrar</h2>
+          <p class="desc" id="formSub">Use seu e-mail e senha.</p>
+          <form id="form" class="form">
+            <label id="campoNome" hidden>Nome<input id="nome" autocomplete="name" maxlength="80"></label>
+            <label id="campoEmail">E-mail<input id="email" type="email" required autocomplete="email"></label>
+            <label id="campoSenha">Senha<input id="senha" type="password" minlength="8" autocomplete="current-password"></label>
+            <button id="btnForm" type="submit">Entrar</button>
+            <p id="msg" class="msg" role="status"></p>
+          </form>
+          <div class="row" style="margin-top:4px">
+            <button id="mCad" class="sec" type="button">Criar conta</button>
+            <button id="mEsq" class="sec" type="button">Esqueci a senha</button>
+            <button id="mEnt" class="sec" type="button" hidden>Já tenho conta</button>
+          </div>
+        </div>
+        <div>
+          <h2>Plano mensal</h2>
+          <p class="preco"><span id="preco">—</span> <small>por mês</small></p>
+          <p class="desc">Cartão com renovação automática pelo Mercado Pago, ou Pix. Cancele quando quiser.</p>
+          <p class="aviso">Este serviço organiza e analisa jogos; não aumenta a chance de ganhar. Cada sorteio é independente e toda combinação tem a mesma chance, 1 em 50.063.860. Proibido para menores de 18 anos. Jogue com moderação.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script>
+(async () => {
+const $ = id => document.getElementById(id);
+if (!configurado) { $("avisoCfg").hidden = false; return; }
+let modo = "entrar";
+const recuperando = location.hash.includes("type=recovery");
+function setModo(m) {
+  modo = m;
+  const t = { entrar: ["Entrar", "Use seu e-mail e senha.", "Entrar"], cadastro: ["Criar conta", "Leva menos de um minuto.", "Criar conta"], esqueci: ["Recuperar senha", "Enviamos um link para o seu e-mail.", "Enviar link"], nova: ["Nova senha", "Digite a nova senha.", "Salvar senha"] }[m];
+  [$("formTit").textContent, $("formSub").textContent, $("btnForm").textContent] = t;
+  $("campoNome").hidden = m !== "cadastro";
+  $("campoSenha").hidden = m === "esqueci";
+  $("campoEmail").hidden = m === "nova"; $("email").required = m !== "nova";
+  $("senha").required = m !== "esqueci";
+  $("senha").autocomplete = m === "entrar" ? "current-password" : "new-password";
+  $("mCad").hidden = m === "cadastro"; $("mEsq").hidden = m !== "entrar"; $("mEnt").hidden = m === "entrar";
+  $("msg").textContent = "";
+}
+$("mCad").onclick = () => setModo("cadastro");
+$("mEsq").onclick = () => setModo("esqueci");
+$("mEnt").onclick = () => setModo("entrar");
+const msg = (t, ok) => { $("msg").textContent = t; $("msg").className = "msg " + (ok ? "ok" : "erro"); };
+
+const cfg = await lerConfig();
+$("preco").textContent = brl(cfg.preco_mensal);
+$("precoHero").textContent = `A partir de ${brl(cfg.preco_mensal)} por mês`;
+
+sb.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") setModo("nova"); });
+if (recuperando) setModo("nova");
+else if (await sessao()) { location.href = "app.html"; return; }
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  $("btnForm").disabled = true;
+  const email = $("email").value.trim(), senha = $("senha").value;
+  try {
+    if (modo === "entrar") {
+      const { error } = await sb.auth.signInWithPassword({ email, password: senha });
+      if (error) return msg("E-mail ou senha incorretos.");
+      location.href = "app.html";
+    } else if (modo === "cadastro") {
+      const { data, error } = await sb.auth.signUp({ email, password: senha, options: { data: { nome: $("nome").value.trim() }, emailRedirectTo: location.origin + location.pathname.replace(/[^/]*$/, "") + "app.html" } });
+      if (error) return msg(error.message.includes("registered") ? "Esse e-mail já tem conta." : "Não consegui criar a conta: " + error.message);
+      if (data.session) location.href = "app.html";
+      else msg("Conta criada! Confirme pelo link que enviamos para o seu e-mail.", true);
+    } else if (modo === "esqueci") {
+      await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] });
+      msg("Se o e-mail tiver conta, o link de recuperação chega em instantes.", true);
+    } else {
+      const { error } = await sb.auth.updateUser({ password: senha });
+      if (error) return msg("Não consegui salvar: " + error.message);
+      location.href = "app.html";
+    }
+  } finally { $("btnForm").disabled = false; }
+};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="hero" style="padding-bottom:70px">
+  <div class="topo"><span></span><div class="usuario"><span id="uEmail"></span><a class="lnk" href="app.html">Abrir o app</a><button id="btnSair" class="lnk">Sair</button></div></div>
+  <div class="hero-in"><div><div class="marca"><i></i>Palpites Mega-Sena</div><h1>Painel admin</h1></div></div>
+</header>
+<nav class="abas" aria-label="Seções"><div>
+  <a href="#resumo" data-aba="resumo">Resumo</a>
+  <a href="#pix" data-aba="pix">Pix pendentes <span id="nPix"></span></a>
+  <a href="#assinantes" data-aba="assinantes">Assinantes</a>
+  <a href="#config" data-aba="config">Configurações</a>
+</div></nav>
+<main>
+  <p id="negado" class="card" hidden>Acesso restrito ao administrador.</p>
+
+  <section class="aba" id="aba-resumo">
+    <div class="card">
+      <h2>Resumo</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="row"><button id="btnRes" class="sec">Atualizar resultados agora</button><span id="resMsg" class="m"></span></div>
+    </div>
+  </section>
+
+  <section class="aba" id="aba-pix" hidden>
+    <div class="card">
+      <h2>Pix aguardando aprovação</h2>
+      <p class="desc">Confira no extrato do seu banco e aprove. A aprovação libera (ou estende) o acesso pelo número de dias definido nas configurações.</p>
+      <div class="scroll"><table class="tab"><thead><tr><th>Data</th><th>Usuário</th><th class="n">Valor</th><th>Observação</th><th></th></tr></thead><tbody id="tPix"></tbody></table></div>
+      <details style="margin-top:14px"><summary>Últimos decididos</summary><div class="scroll"><table class="tab"><tbody id="tPixHist"></tbody></table></div></details>
+    </div>
+  </section>
+
+  <section class="aba" id="aba-assinantes" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Usuários</h2>
+        <input id="busca" class="campo" style="max-width:280px" placeholder="Buscar por e-mail ou nome"></div>
+      <div class="scroll" style="margin-top:12px"><table class="tab"><thead><tr><th>Usuário</th><th>Status</th><th>Método</th><th>Expira</th><th>Ações</th></tr></thead><tbody id="tUsu"></tbody></table></div>
+      <p id="usuMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <section class="aba" id="aba-config" hidden>
+    <div class="card">
+      <h2>Configurações</h2>
+      <form id="fCfg" class="form">
+        <label>Preço mensal (R$)<input id="cPreco" type="number" step="0.01" min="1" required></label>
+        <label>Dias liberados por Pix<input id="cDias" type="number" min="1" max="366" required></label>
+        <label>Chave Pix<input id="cChave" maxlength="120"></label>
+        <label>Nome do favorecido<input id="cNome" maxlength="120"></label>
+        <button type="submit">Salvar</button>
+        <p id="cfgMsg" class="msg"></p>
+      </form>
+      <p class="m">O preço novo vale para novas assinaturas do Mercado Pago; as já ativas seguem com o valor antigo.</p>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script>
+(async () => {
+const $ = id => document.getElementById(id);
+const s = await sessao();
+if (!s) { location.href = "index.html"; return; }
+$("uEmail").textContent = s.user.email;
+$("btnSair").onclick = async () => { await sb.auth.signOut(); location.href = "index.html"; };
+const { data: eu } = await sb.from("perfis").select("admin").eq("id", s.user.id).maybeSingle();
+if (!eu?.admin) { document.querySelectorAll(".aba,.abas").forEach(e => e.hidden = true); $("negado").hidden = false; return; }
+
+const ABAS = ["resumo", "pix", "assinantes", "config"];
+function abrir(n) { if (!ABAS.includes(n)) n = "resumo"; for (const a of ABAS) { $("aba-" + a).hidden = a !== n; document.querySelector(`[data-aba="${a}"]`).setAttribute("aria-current", a === n ? "page" : "false"); } }
+window.addEventListener("hashchange", () => abrir(location.hash.slice(1)));
+abrir(location.hash.slice(1));
+
+let perfis = [], ass = {}, cfg = {};
+async function carregar() {
+  cfg = await lerConfig();
+  const [{ data: p }, { data: a }, { data: px }, { count: nRes }] = await Promise.all([
+    sb.from("perfis").select("id,email,nome,admin,criado_em").order("criado_em", { ascending: false }),
+    sb.from("assinaturas").select("*"),
+    sb.from("pedidos_pix").select("*").order("criado_em", { ascending: false }).limit(200),
+    sb.from("resultados").select("concurso", { count: "exact", head: true }),
+  ]);
+  perfis = p || []; ass = Object.fromEntries((a || []).map(x => [x.user_id, x]));
+  const nome = id => { const u = perfis.find(x => x.id === id); return u ? esc(u.nome ? `${u.nome} (${u.email})` : u.email) : "—"; };
+  const agora = new Date();
+  const ativos = Object.values(ass).filter(x => (x.status === "ativa" && (!x.expira_em || new Date(x.expira_em) > agora)) || (x.status === "cancelada" && x.expira_em && new Date(x.expira_em) > agora));
+  const mes = (px || []).filter(x => x.status === "aprovado" && new Date(x.decidido_em).getMonth() === agora.getMonth() && new Date(x.decidido_em).getFullYear() === agora.getFullYear());
+  const mp = ativos.filter(x => x.metodo === "mercadopago").length;
+  const pend = (px || []).filter(x => x.status === "aguardando");
+  $("nPix").textContent = pend.length ? `(${pend.length})` : "";
+  $("kpis").innerHTML = [
+    [perfis.length, "usuários cadastrados"], [ativos.length, "assinantes ativos"], [mp, "pelo Mercado Pago"],
+    [brl(mp * Number(cfg.preco_mensal) + mes.reduce((t, x) => t + Number(x.valor), 0)), "receita estimada do mês"],
+    [pend.length, "Pix aguardando"], [nRes ?? 0, "concursos no banco"],
+  ].map(([v, t]) => `<div class="kpi"><b>${esc(v)}</b><span>${t}</span></div>`).join("");
+  $("tPix").innerHTML = pend.length ? pend.map(x => `<tr><td>${new Date(x.criado_em).toLocaleString("pt-BR")}</td><td>${nome(x.user_id)}</td><td class="n">${brl(x.valor)}</td><td>${esc(x.observacao)}</td>
+    <td><div class="acoes-mini"><button data-pix="${x.id}" data-ok="1">Aprovar</button><button class="perigo" data-pix="${x.id}" data-ok="0">Recusar</button></div></td></tr>`).join("") : '<tr><td colspan="5" class="m">Nenhum Pix aguardando.</td></tr>';
+  $("tPixHist").innerHTML = (px || []).filter(x => x.status !== "aguardando").slice(0, 30).map(x => `<tr><td>${dataBR(x.decidido_em)}</td><td>${nome(x.user_id)}</td><td class="n">${brl(x.valor)}</td><td><span class="selo ${esc(x.status)}">${esc(x.status)}</span></td></tr>`).join("");
+  desenharUsuarios();
+  $("cPreco").value = cfg.preco_mensal; $("cDias").value = cfg.dias_pix; $("cChave").value = cfg.chave_pix || ""; $("cNome").value = cfg.nome_pix || "";
+}
+function desenharUsuarios() {
+  const q = $("busca").value.toLowerCase();
+  $("tUsu").innerHTML = perfis.filter(u => !q || (u.email || "").toLowerCase().includes(q) || (u.nome || "").toLowerCase().includes(q)).map(u => {
+    const a = ass[u.id] || {};
+    return `<tr><td>${esc(u.nome || "")}<br><span class="m">${esc(u.email)}${u.admin ? " · admin" : ""}</span></td><td><span class="selo ${esc(a.status)}">${esc(a.status || "—")}</span></td><td>${esc(a.metodo || "—")}</td><td>${dataBR(a.expira_em)}</td>
+      <td><div class="acoes-mini"><button class="sec" data-u="${u.id}" data-acao="30">+30 dias</button><button class="sec" data-u="${u.id}" data-acao="365">+1 ano</button><button class="perigo" data-u="${u.id}" data-acao="bloquear">Bloquear</button></div></td></tr>`;
+  }).join("") || '<tr><td colspan="5" class="m">Nenhum usuário.</td></tr>';
+}
+$("busca").oninput = desenharUsuarios;
+$("tPix").onclick = async e => {
+  const b = e.target.closest("[data-pix]"); if (!b) return;
+  b.disabled = true;
+  const { error } = await sb.rpc("aprovar_pix", { pedido: +b.dataset.pix, aprovar: b.dataset.ok === "1" });
+  if (error) alertar(error.message);
+  await carregar();
+};
+$("tUsu").onclick = async e => {
+  const b = e.target.closest("[data-u]"); if (!b) return;
+  const a = ass[b.dataset.u] || {};
+  let args;
+  if (b.dataset.acao === "bloquear") args = { alvo: b.dataset.u, novo_status: "bloqueada", dias: null };
+  else {
+    const base = a.expira_em && new Date(a.expira_em) > new Date() ? new Date(a.expira_em) : new Date();
+    const dias = Math.ceil((base - new Date()) / 864e5) + Number(b.dataset.acao);
+    args = { alvo: b.dataset.u, novo_status: "ativa", dias };
+  }
+  const { error } = await sb.rpc("admin_definir", args);
+  $("usuMsg").className = error ? "msg erro" : "msg ok";
+  $("usuMsg").textContent = error ? error.message : "Atualizado.";
+  await carregar();
+};
+function alertar(t) { $("usuMsg").textContent = t; }
+$("fCfg").onsubmit = async e => {
+  e.preventDefault();
+  const linhas = [["preco_mensal", $("cPreco").value], ["dias_pix", $("cDias").value], ["chave_pix", $("cChave").value.trim()], ["nome_pix", $("cNome").value.trim()]];
+  const erros = [];
+  for (const [chave, valor] of linhas) { const { error } = await sb.from("config").update({ valor }).eq("chave", chave); if (error) erros.push(error.message); }
+  $("cfgMsg").className = erros.length ? "msg erro" : "msg ok";
+  $("cfgMsg").textContent = erros.length ? erros[0] : "Configurações salvas.";
+};
+$("btnRes").onclick = async () => {
+  $("btnRes").disabled = true; $("resMsg").textContent = "Buscando na Caixa (pode levar 1 minuto na primeira vez)...";
+  const { data, error } = await sb.functions.invoke("resultados?quantos=3000");
+  $("resMsg").textContent = error ? "Falhou: " + error.message : `${data.inseridos} concurso(s) novos gravados.`;
+  $("btnRes").disabled = false; await carregar();
+};
+await carregar();
+})();
+</script>
+</body>
+</html>

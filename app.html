@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palpites Mega-Sena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="hero">
+  <svg class="fundo" viewBox="0 0 200 200" aria-hidden="true"><g fill="#fff"><circle cx="60" cy="60" r="34"/><circle cx="140" cy="70" r="24"/><circle cx="110" cy="140" r="40"/><circle cx="40" cy="150" r="16"/></g></svg>
+  <div class="topo"><span></span><div class="usuario"><span id="uEmail"></span><a id="lnkAdmin" class="lnk" href="admin.html" hidden>Painel admin</a><button id="btnSair" class="lnk">Sair</button></div></div>
+  <div class="hero-in">
+    <div>
+      <div class="marca"><i></i>Auxiliar de jogos</div>
+      <h1>Palpites da Mega-Sena</h1>
+      <p class="sub">Palpites pela frequência recente, fechamentos com garantia, conferidor e estatísticas, tudo num só lugar.</p>
+      <div class="acoes">
+        <button id="btnGerar" class="claro" disabled>Gerar novos palpites</button>
+        <button id="btnBuscar" class="vidro">Atualizar resultados</button>
+        <span id="status">Carregando...</span>
+      </div>
+    </div>
+    <div class="ultimo" aria-live="polite"><span id="ultTit">Último resultado</span><div id="ultBolas"></div></div>
+  </div>
+</header>
+
+<nav class="abas" aria-label="Seções"><div>
+  <a href="#palpites" data-aba="palpites">Palpites</a>
+  <a href="#fechamento" data-aba="fechamento">Fechamento</a>
+  <a href="#meus-jogos" data-aba="meus-jogos">Meus jogos</a>
+  <a href="#estatisticas" data-aba="estatisticas">Estatísticas</a>
+  <a href="#ferramentas" data-aba="ferramentas">Ferramentas</a>
+  <a href="#assinatura" data-aba="assinatura">Assinatura</a>
+</div></nav>
+
+<main>
+  <section class="aba" id="aba-palpites">
+    <div class="card">
+      <h2>Seus 6 jogos</h2>
+      <p class="desc">36 dezenas diferentes, sem repetir entre os jogos. As 6 mais frequentes sempre entram; as outras são sorteadas com mais peso para as que mais saíram.</p>
+      <details id="filtrosBox">
+        <summary>Filtros opcionais</summary>
+        <div class="filtros">
+          <label>Pares, mínimo<select id="fParMin"></select></label>
+          <label>Pares, máximo<select id="fParMax"></select></label>
+          <label>Soma, mínima<input id="fSomaMin" type="number" min="21" max="345" value="21"></label>
+          <label>Soma, máxima<input id="fSomaMax" type="number" min="21" max="345" value="345"></label>
+          <label class="chk"><input id="fSeq" type="checkbox"> Evitar 3 números seguidos</label>
+        </div>
+        <p class="m" style="margin:4px 0 14px">Os filtros só ajustam o jogo ao seu gosto; nenhuma combinação fica mais provável.</p>
+      </details>
+      <div id="jogos" class="jogos"><p id="vazio" class="m">Os jogos aparecem aqui assim que houver resultados.</p></div>
+      <div class="row" style="margin-top:14px"><button id="btnSalvarPal" class="sec" disabled>Salvar em Meus jogos</button><span id="palMsg" class="m"></span></div>
+    </div>
+    <p class="aviso">Cada sorteio é independente. Toda combinação tem a mesma chance, 1 em 50.063.860, e a frequência passada não aumenta a chance real de um número sair. Jogue por diversão e com moderação.</p>
+  </section>
+
+  <section class="aba" id="aba-fechamento" hidden>
+    <div class="card" id="fech">
+      <h2>Fechamento com os seus 12 números</h2>
+      <p class="desc">Escolha 12 dezenas. O app monta jogos de 6 com elas de forma que, se dezenas suficientes saírem entre as suas 12, um prêmio fica garantido.</p>
+      <div id="grade" class="grade" role="group" aria-label="Escolha 12 dezenas"></div>
+      <div class="row"><span id="contador">0 de 12 escolhidas</span>
+        <button id="btnTop12" class="sec">Usar as 12 mais frequentes</button>
+        <button id="btnLimpar" class="sec">Limpar</button></div>
+      <div id="opcoes" class="opcoes"></div>
+      <div class="row"><button id="btnFech" disabled>Montar os jogos</button><button id="btnCopiar" class="sec" disabled>Copiar jogos</button><button id="btnSalvarFech" class="sec" disabled>Salvar em Meus jogos</button><span id="fechMsg" class="m"></span></div>
+      <div id="fechJogos" style="margin-top:14px"></div>
+    </div>
+    <p class="aviso">O fechamento não aumenta a chance de ganhar algo: ele concentra os jogos nas suas 12 dezenas. Se elas forem boas, o prêmio fica garantido (às vezes vários); se não, nenhum jogo premia. Com o mesmo número de jogos espalhados pelas 60 dezenas, a chance de levar ao menos uma quadra é maior, como mostra cada opção. Valor da aposta simples considerado: R$ 6,00.</p>
+  </section>
+
+
+  <section class="aba" id="aba-meus-jogos" hidden>
+    <div class="card">
+      <h2>Meus jogos</h2>
+      <p class="desc">Jogos que você salvou ou digitou. Escolha um concurso para conferir; as dezenas acertadas ficam douradas.</p>
+      <div class="row"><label class="m" for="selConc" style="font-weight:700">Conferir com</label><select id="selConc" style="width:auto;min-width:220px"></select><span id="confResumo" style="font-weight:700"></span></div>
+      <div id="meusLista" class="jogos" style="margin-top:14px"></div>
+      <details style="margin-top:16px">
+        <summary>Adicionar jogos à mão</summary>
+        <textarea id="meusTxt" spellcheck="false" placeholder="Um jogo por linha, 6 a 15 dezenas" style="min-height:100px;margin-top:8px"></textarea>
+        <div class="row" style="margin-top:10px"><button id="btnAddMeus">Adicionar</button><button id="btnLimparMeus" class="sec">Apagar todos</button><span id="meusMsg" class="m"></span></div>
+      </details>
+    </div>
+    <div class="card">
+      <h2>Simulador histórico</h2>
+      <p class="desc">Quantos prêmios os seus jogos teriam feito em todos os concursos carregados.</p>
+      <button id="btnSimular" class="sec">Simular meus jogos</button>
+      <div id="simRes" style="margin-top:14px"></div>
+    </div>
+  </section>
+  <section class="aba" id="aba-estatisticas" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Período analisado</h2>
+        <select id="selPeriodo" style="width:auto"><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="9999">Todos carregados</option></select></div>
+      <p class="m" style="margin:8px 0 0">O período vale para as estatísticas e para os palpites. <span id="perInfo"></span></p>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Dezenas mais atrasadas</h2><p class="desc">Concursos sem sair, dentro do histórico carregado. É só curiosidade: o atraso não aumenta a chance.</p><div id="atrasos" class="atr"></div></div>
+      <div class="card"><h2>Soma das dezenas</h2><p class="desc">Soma das 6 dezenas de cada sorteio no período.</p><div id="somaBox"></div></div>
+    </div>
+    <div class="card"><h2>Pares e ímpares</h2><p class="desc">Barras: quanto saiu no período. Traço dourado: o esperado pela matemática.</p><div id="paresBox" class="barras"></div></div>
+    <div class="card">
+      <h2>Frequência nas últimas <span id="qtdTit">20</span> extrações</h2>
+      <p class="desc">Quantas vezes cada dezena saiu. Quanto mais escuro, mais vezes.</p>
+      <div id="freq" class="freq"></div>
+      <div class="legenda">Menos <i style="background:light-dark(#d9f0e4,#183a29)"></i><i style="background:light-dark(#a9dfc3,#1d5a3b)"></i><i style="background:light-dark(#5ec295,#23804f)"></i><i style="background:var(--verde-esc)"></i> Mais</div>
+    </div>
+    <div class="card">
+      <h2>Sorteios analisados</h2>
+      <table><tbody id="tabela"></tbody></table>
+    </div>
+  </section>
+
+  <section class="aba" id="aba-ferramentas" hidden>
+    <div class="grid2">
+      <div class="card">
+        <h2>Bolão</h2>
+        <p class="desc">Divida o custo dos jogos entre os participantes e gere um texto pronto para o WhatsApp.</p>
+        <div class="filtros">
+          <label>Participantes<input id="bPessoas" type="number" min="1" max="100" value="5"></label>
+          <label>Jogos<input id="bJogos" type="number" min="1" max="1000" value="6"></label>
+          <label>Preço por jogo<input id="bPreco" type="number" min="1" step="0.5" value="6"></label>
+        </div>
+        <div class="row" style="margin-top:8px"><button id="btnBolaoMeus" class="sec">Usar Meus jogos</button><button id="btnBolaoCopiar">Copiar texto</button><span id="bolaoMsg" class="m"></span></div>
+        <pre id="bolaoTxt" class="share"></pre>
+      </div>
+      <div class="card">
+        <h2>Aposta múltipla</h2>
+        <p class="desc">Marcar mais dezenas num único volante equivale a jogar todas as combinações de 6. Compare com os fechamentos.</p>
+        <div class="scroll"><table class="tab"><thead><tr><th>Dezenas</th><th class="n">Jogos</th><th class="n">Custo</th><th class="n">Chance de sena</th></tr></thead><tbody id="multTab"></tbody></table></div>
+        <p class="m" style="margin-bottom:0">Custo calculado com R$ 6,00 por jogo simples; confira a tabela oficial da Caixa.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="aba" id="aba-assinatura" hidden>
+    <div class="card">
+      <h2>Sua assinatura</h2>
+      <p class="desc" id="assStatus">Carregando...</p>
+      <div id="assPlanos" hidden>
+        <p class="preco"><span id="assPreco">—</span> <small>por mês</small></p>
+        <div class="grid2" style="margin-top:16px">
+          <div class="card" style="box-shadow:none">
+            <h2>Cartão (Mercado Pago)</h2>
+            <p class="desc">Renovação automática todo mês. Cancele quando quiser pelo Mercado Pago; o acesso continua até o fim do mês pago.</p>
+            <button id="btnMP">Assinar com Mercado Pago</button>
+            <p id="mpMsg" class="msg"></p>
+          </div>
+          <div class="card" style="box-shadow:none">
+            <h2>Pix</h2>
+            <p class="desc">Pague por Pix e avise aqui. O acesso é liberado assim que o pagamento for conferido (<span id="pixDias">30</span> dias por pagamento).</p>
+            <div class="pix" id="pixDados">—</div>
+            <div class="form" style="margin-top:12px">
+              <label>Observação (opcional)<input id="pixObs" maxlength="200" placeholder="Ex.: nome de quem pagou, horário"></label>
+              <button id="btnPix" class="sec">Já paguei o Pix</button>
+              <p id="pixMsg" class="msg"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script>
+(async () => {
+const HIST = 100;
+let hist = [], periodo = 20, ultimosPal = [];
+const $ = id => document.getElementById(id);
+let sorteios = [];   // [{concurso, dezenas:[...]}]
+
+const dois = n => String(n).padStart(2, "0");
+const bolas = (ds, p) => ds.map(d => `<span class="bola${p ? " p" : ""}">${dois(d)}</span>`).join("");
+
+function valida(ds) {
+  return ds.length === 6 && new Set(ds).size === 6 && ds.every(d => Number.isInteger(d) && d >= 1 && d <= 60);
+}
+function normaliza(o) {
+  const lista = o.listaDezenas || o.dezenas || [];
+  const ds = lista.map(Number);
+  if (!valida(ds)) throw new Error("formato inesperado");
+  return { concurso: Number(o.numero || o.concurso) || null, data: o.dataApuracao || o.data || "", dezenas: ds };
+}
+
+async function getJSON(url) {
+  const r = await fetch(url, { headers: { Accept: "application/json" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+async function buscar() {
+  $("btnBuscar").disabled = true;
+  $("status").textContent = "Carregando resultados...";
+  const todos = [];
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await sb.from("resultados").select("concurso,data,dezenas").order("concurso", { ascending: false }).range(de, de + 999);
+    if (error) { $("status").innerHTML = '<span class="erro">Não consegui carregar os resultados.</span>'; $("btnBuscar").disabled = false; return; }
+    todos.push(...data.map(r => ({ concurso: r.concurso, data: r.data, dezenas: r.dezenas.map(Number) })));
+    if (data.length < 1000) break;
+  }
+  $("btnBuscar").disabled = false;
+  if (!todos.length) { $("status").textContent = "Ainda não há resultados no banco. O administrador precisa atualizar."; $("ultTit").textContent = "Sem resultados"; return; }
+  usar(todos, `${todos.length} concursos no histórico. Último: ${todos[0].concurso}, ${todos[0].data}.`);
+}
+
+function usar(lista, msg) {
+  hist = lista;
+  const u = lista[0];
+  $("ultTit").textContent = u.concurso ? `Concurso ${u.concurso}${u.data ? " · " + u.data : ""}` : "Último sorteio digitado";
+  $("ultBolas").innerHTML = bolas([...u.dezenas].sort((a, b) => a - b));
+  $("status").textContent = msg;
+  $("btnGerar").disabled = false;
+  aplicarPeriodo();
+  montarConcursos();
+}
+function aplicarPeriodo() {
+  sorteios = hist.slice(0, periodo);
+  $("qtdTit").textContent = sorteios.length;
+  $("perInfo").textContent = `Histórico carregado: ${hist.length} concursos.`;
+  desenhar();
+  estatisticas();
+}
+
+function frequencia() {
+  const f = Array(61).fill(0);
+  sorteios.forEach(s => s.dezenas.forEach(d => f[d]++));
+  return f;
+}
+
+// Cobertura: 36 dezenas diferentes (as 6 mais frequentes + 30 sorteadas com peso = vezes + 1), divididas em 6 jogos
+function gerarJogos(f) {
+  const nums = Array.from({ length: 60 }, (_, i) => i + 1);
+  const esc = [...nums].sort((a, b) => f[b] - f[a] || Math.random() - 0.5).slice(0, 6);
+  const disp = nums.filter(n => !esc.includes(n));
+  while (esc.length < 36) {
+    const total = disp.reduce((s, n) => s + f[n] + 1, 0);
+    let r = Math.random() * total, i = 0;
+    while ((r -= f[disp[i]] + 1) > 0) i++;
+    esc.push(disp.splice(i, 1)[0]);
+  }
+  for (let i = esc.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [esc[i], esc[j]] = [esc[j], esc[i]]; }
+  return Array.from({ length: 6 }, (_, k) => esc.slice(k * 6, k * 6 + 6).sort((a, b) => a - b));
+}
+
+function desenhar() {
+  const f = frequencia();
+  const max = Math.max(...f);
+  ultimosPal = gerarFiltrado(f);
+  $("btnSalvarPal").disabled = false;
+  $("jogos").innerHTML = ultimosPal.map((j, i) => `
+    <div class="jogo"><b><span>Jogo ${i + 1}</span><small>${j.reduce((s, d) => s + f[d], 0)} aparições</small></b>${bolas(j)}</div>`).join("");
+  $("freq").innerHTML = f.slice(1).map((v, i) => {
+    const q = v === 0 ? 0 : Math.ceil((v / max) * 4);
+    return `<div class="cel q${q}">${dois(i + 1)}<span>${v}x</span></div>`;
+  }).join("");
+  $("tabela").innerHTML = sorteios.map(s => `<tr><td>${s.concurso ? "Concurso " + s.concurso : "Sorteio"}</td><td class="d">${bolas([...s.dezenas].sort((a, b) => a - b), true)}</td></tr>`).join("");
+}
+
+$("btnGerar").onclick = desenhar;
+$("btnBuscar").onclick = buscar;
+
+$("freq").innerHTML = Array.from({ length: 60 }, (_, i) => `<div class="cel">${dois(i + 1)}<span>–</span></div>`).join("");
+// ---------- Fechamento de 12 dezenas (tabelas verificadas por computador)
+const FECH_TAB = {"6": "024589 013479 23578b 1268ab 0469ab 13567a", "19": "01267a 234679 0259ab 023578 12469b 14568b 1239ab 04679b 34569a 14789a 0368ab 013457 1357ab 02458a 01389b 125689 23478b 35678b 0479ab", "51": "3457ab 025789 35689a 01379a 34568a 0126ab 02378a 12358b 12467a 0168ab 12389a 2568ab 01245a 012678 245678 1478ab 04678a 03567a 0237ab 13789a 013489 02479b 2679ab 123469 0567ab 15689a 023569 123479 03469a 23468b 14569b 1359ab 02346b 2359ab 12457b 145678 0489ab 245689 145679 01289b 01257a 013458 05789b 24689a 36789b 234579 1349ab 12356b 01367b 03458b 04578a", "60": "236789 2457ab 0134ab 134567 02345b 04569a 035678 3569ab 01459b 124678 25789b 56789a 12569a 0567ab 03468b 14578b 23679a 3468ab 123479 12478a 12378a 01236a 24589b 1269ab 024569 2678ab 012489 12348b 012368 14568b 0158ab 01467a 0389ab 24568a 012567 12379b 015789 3479ab 01469a 02358a 345789 04679b 01267b 24689a 0279ab 23456b 034679 0157ab 2357ab 02378b 13567b 01247a 04578a 01679b 012359 13689b 12358b 01689a 01379a 12345a", "132": "01235b 23789a 0236ab 014679 02379b 34568b 2349ab 34569a 034579 5678ab 01689a 13459b 234589 45679b 13589a 02678a 0378ab 123568 23567a 2679ab 01256a 034678 01278b 012589 1789ab 12567b 03589b 012457 04578b 12479b 01459a 012468 02458a 245678 02459b 14678b 045689 01357a 23457b 012349 05789a 0167ab 24689b 01269b 12369a 14568a 1469ab 4589ab 04567a 01478a 134567 03469b 0468ab 123478 01368b 356789 15689b 13679b 23678b 1237ab 0569ab 02359a 02347a 15679a 023456 0158ab 2456ab 015678 12458b 024789 023689 01489b 013789 03567b 1356ab 12389b 23569b 1259ab 012367 03679a 023578 25789b 01579b 25689a 06789b 0257ab 3579ab 03568a 134689 01347b 03489a 3467ab 1457ab 12467a 145789 13479a 01456b 0345ab 3689ab 12489a 1268ab 01279a 025679 234679 34578a 126789 02348b 34789b 013458 02568b 1348ab 01238a 13578b 013569 124569 02467b 12346b 0479ab 2478ab 123579 13678a 0139ab 02469a 0124ab 24579a 01346a 23468a 12345a 12578a 0289ab 46789a 2358ab"};
+const FECH = [
+  { n: 6,   tit: "Básico",           g: "Quadra garantida se os 6 sorteados estiverem entre as suas 12.", p: 0.252, a: 0.261 },
+  { n: 19,  tit: "Quadra com 5",     g: "Quadra garantida se 5 dos 6 sorteados estiverem entre as suas 12.", p: 0.652, a: 0.824 },
+  { n: 51,  tit: "Quina com 6",      g: "Quina garantida se os 6 estiverem entre as suas 12; quadra garantida com 5.", p: 1.096, a: 2.196 },
+  { n: 60,  tit: "Quadra com 4",     g: "Quadra garantida se 4 dos 6 sorteados estiverem entre as suas 12.", p: 1.193, a: 2.578 },
+  { n: 132, tit: "Quina com 5",      g: "Quina garantida se 5 estiverem entre as suas 12; quadra garantida com 4.", p: 1.193, a: 5.584 },
+];
+const PRECO = 6;
+const escolhidos = new Set();
+const brl = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const pct = v => v.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
+let ultimosFech = [];
+
+$("grade").innerHTML = Array.from({ length: 60 }, (_, i) => `<button type="button" data-n="${i + 1}" aria-pressed="false">${dois(i + 1)}</button>`).join("");
+$("opcoes").innerHTML = FECH.map((o, i) => `<label class="op"><input type="radio" name="fech" value="${i}" ${i === 1 ? "checked" : ""}> <strong>${o.n} jogos</strong> · ${brl(o.n * PRECO)}
+  <p><b>${o.tit}:</b> ${o.g}</p><p class="m">Chance de ganhar algo por sorteio: ${pct(o.p)}. Com ${o.n} jogos espalhados: ${pct(o.a)}.</p></label>`).join("");
+
+function atualizaGrade() {
+  for (const b of $("grade").children) b.setAttribute("aria-pressed", escolhidos.has(+b.dataset.n));
+  $("contador").textContent = `${escolhidos.size} de 12 escolhidas`;
+  $("btnFech").disabled = escolhidos.size !== 12;
+  try { localStorage.setItem("megasena-12", [...escolhidos].join(" ")); } catch (e) {}
+}
+$("grade").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const n = +b.dataset.n;
+  if (escolhidos.has(n)) escolhidos.delete(n);
+  else if (escolhidos.size < 12) escolhidos.add(n);
+  else { $("fechMsg").textContent = "Já são 12. Desmarque uma para trocar."; return; }
+  $("fechMsg").textContent = "";
+  atualizaGrade();
+};
+$("btnLimpar").onclick = () => { escolhidos.clear(); atualizaGrade(); };
+$("btnTop12").onclick = () => {
+  if (!sorteios.length) { $("fechMsg").textContent = "Busque ou digite os resultados primeiro."; return; }
+  const f = frequencia();
+  escolhidos.clear();
+  Array.from({ length: 60 }, (_, i) => i + 1).sort((a, b) => f[b] - f[a] || Math.random() - 0.5).slice(0, 12).forEach(n => escolhidos.add(n));
+  atualizaGrade();
+};
+$("btnFech").onclick = () => {
+  const o = FECH[+document.querySelector('input[name=fech]:checked').value];
+  const nums = [...escolhidos].sort((a, b) => a - b);
+  ultimosFech = FECH_TAB[o.n].split(" ").map(c => [...c].map(ch => nums[parseInt(ch, 12)]).sort((a, b) => a - b));
+  $("fechJogos").innerHTML = ultimosFech.map((j, i) => `<div class="jogo"><b><span>Jogo ${i + 1}</span></b>${bolas(j, true)}</div>`).join("");
+  $("fechMsg").textContent = `${o.n} jogos, total ${brl(o.n * PRECO)}.`;
+  $("btnCopiar").disabled = false;
+  $("btnSalvarFech").disabled = false;
+};
+$("btnCopiar").onclick = async () => {
+  const txt = ultimosFech.map((j, i) => `Jogo ${i + 1}: ${j.map(dois).join(" ")}`).join("\n");
+  try { await navigator.clipboard.writeText(txt); $("fechMsg").textContent = "Jogos copiados."; }
+  catch (e) { $("fechMsg").textContent = "Não consegui copiar; selecione os jogos na tela."; }
+};
+try { (localStorage.getItem("megasena-12") || "").split(" ").filter(Boolean).forEach(n => escolhidos.add(+n)); } catch (e) {}
+atualizaGrade();
+
+
+// ---------- filtros opcionais
+const par = j => j.filter(n => n % 2 === 0).length;
+const soma = j => j.reduce((a, b) => a + b, 0);
+const temSeq = j => j.some((n, k) => k < j.length - 2 && j[k + 1] === n + 1 && j[k + 2] === n + 2);
+for (const id of ["fParMin", "fParMax"]) $(id).innerHTML = [0, 1, 2, 3, 4, 5, 6].map(n => `<option>${n}</option>`).join("");
+$("fParMax").value = "6";
+function passa(j) {
+  const pm = +$("fParMin").value, pM = +$("fParMax").value, sm = +$("fSomaMin").value || 21, sM = +$("fSomaMax").value || 345;
+  const p = par(j), s = soma(j);
+  return p >= pm && p <= pM && s >= sm && s <= sM && !($("fSeq").checked && temSeq(j));
+}
+function gerarFiltrado(f) {
+  let melhor = null, nota = -1;
+  for (let t = 0; t < 4000; t++) {
+    const js = gerarJogos(f), ok = js.filter(passa).length;
+    if (ok === js.length) { $("palMsg").textContent = ""; return js; }
+    if (ok > nota) { nota = ok; melhor = js; }
+  }
+  $("palMsg").textContent = `Com esses filtros só consegui ${nota} de 6 jogos dentro das regras. Afrouxe um pouco os filtros.`;
+  return melhor;
+}
+for (const id of ["fParMin", "fParMax", "fSomaMin", "fSomaMax", "fSeq"]) $(id).addEventListener("change", () => { if (sorteios.length) desenhar(); });
+
+// ---------- Meus jogos (salvos neste navegador)
+let meus = [];
+async function carregarMeus() {
+  const { data } = await sb.from("jogos").select("id,dezenas,origem,criado_em").order("id");
+  meus = (data || []).map(r => ({ id: r.id, d: r.dezenas.map(Number), o: r.origem || "", t: dataBR(r.criado_em) }));
+  desenharMeus();
+}
+async function salvarJogos(lista, origem, msgEl) {
+  const chaves = new Set(meus.map(m => m.d.join()));
+  const novos = lista.filter(j => !chaves.has(j.join())).map(j => ({ user_id: usuario.id, dezenas: [...j], origem }));
+  if (!novos.length) { $(msgEl).textContent = "Esses jogos já estavam salvos."; return; }
+  const { error } = await sb.from("jogos").insert(novos);
+  $(msgEl).textContent = error ? "Não consegui salvar: " + error.message : `${novos.length} jogo(s) salvos em Meus jogos.`;
+  await carregarMeus();
+}
+$("btnSalvarPal").onclick = () => salvarJogos(ultimosPal, "Palpite", "palMsg");
+$("btnSalvarFech").onclick = () => salvarJogos(ultimosFech, "Fechamento", "fechMsg");
+function montarConcursos() {
+  $("selConc").innerHTML = hist.map((s, i) => `<option value="${i}">${s.concurso ? "Concurso " + s.concurso : "Sorteio " + (i + 1)}${s.data ? " · " + s.data : ""}</option>`).join("");
+  desenharMeus();
+}
+const faixa = h => h >= 6 ? "Sena!" : h === 5 ? "Quina" : h === 4 ? "Quadra" : "";
+function premiosAposta(d, res) {
+  // aposta com n dezenas = todas as combinações de 6; conta faixas
+  const n = d.length, h = d.filter(x => res.has(x)).length, C = (a, b) => { if (b < 0 || b > a) return 0; let r = 1; for (let i = 1; i <= b; i++) r = r * (a - b + i) / i; return Math.round(r); };
+  const nm = n - h;
+  return { h, sena: C(h, 6), quina: C(h, 5) * C(nm, 1), quadra: C(h, 4) * C(nm, 2) };
+}
+function desenharMeus() {
+  if (!meus.length) { $("meusLista").innerHTML = '<p class="m">Nenhum jogo salvo ainda. Use "Salvar em Meus jogos" nos palpites ou no fechamento, ou adicione à mão.</p>'; $("confResumo").textContent = ""; return; }
+  const sel = hist[+$("selConc").value || 0];
+  const res = new Set(sel ? sel.dezenas : []);
+  let q = 0, qi = 0, se = 0;
+  $("meusLista").innerHTML = meus.map((m, i) => {
+    const p = premiosAposta(m.d, res); q += p.quadra; qi += p.quina; se += p.sena;
+    const tag = p.sena ? "Sena!" : p.quina ? "Quina" : p.quadra ? "Quadra" : sel ? p.h + " acerto(s)" : "";
+    return `<div class="jogo"><b><span>Jogo ${i + 1} · ${m.o} · ${m.t}</span><small>${tag}</small></b>${m.d.map(d => `<span class="bola p${res.has(d) ? " hit" : ""}">${dois(d)}</span>`).join("")}
+      <button class="sec" data-del="${i}" style="min-height:32px;padding:0 10px;margin-left:auto;font-size:13px">Remover</button></div>`;
+  }).join("");
+  $("confResumo").textContent = sel ? (se + qi + q ? `Prêmios: ${se ? se + " sena, " : ""}${qi} quina, ${q} quadra` : "Nenhum prêmio neste concurso.") : "";
+}
+$("selConc").onchange = desenharMeus;
+$("meusLista").onclick = async e => { const b = e.target.closest("[data-del]"); if (!b) return; await sb.from("jogos").delete().eq("id", meus[+b.dataset.del].id); await carregarMeus(); };
+$("btnAddMeus").onclick = () => {
+  const linhas = $("meusTxt").value.split("\n").map(l => l.trim()).filter(Boolean), novos = [];
+  for (const [i, l] of linhas.entries()) {
+    const d = l.split(/[^0-9]+/).filter(Boolean).map(Number);
+    if (d.length < 6 || d.length > 15 || new Set(d).size !== d.length || !d.every(x => x >= 1 && x <= 60)) { $("meusMsg").textContent = `Linha ${i + 1}: use de 6 a 15 dezenas diferentes, de 1 a 60.`; return; }
+    novos.push(d.sort((a, b) => a - b));
+  }
+  if (!novos.length) return;
+  salvarJogos(novos, "Manual", "meusMsg"); $("meusTxt").value = "";
+};
+$("btnLimparMeus").onclick = async () => {
+  if ($("btnLimparMeus").dataset.c !== "1") { $("btnLimparMeus").dataset.c = "1"; $("btnLimparMeus").textContent = "Clique de novo para confirmar"; return; }
+  $("btnLimparMeus").dataset.c = ""; $("btnLimparMeus").textContent = "Apagar todos"; await sb.from("jogos").delete().eq("user_id", usuario.id); await carregarMeus();
+};
+
+// ---------- simulador histórico
+$("btnSimular").onclick = () => {
+  if (!meus.length) { $("simRes").innerHTML = '<p class="m">Salve ou adicione jogos primeiro.</p>'; return; }
+  if (!hist.length) { $("simRes").innerHTML = '<p class="m">Carregue os resultados primeiro.</p>'; return; }
+  let q = 0, qi = 0, se = 0, custo = 0; const ocorr = [];
+  for (const s of hist) {
+    const res = new Set(s.dezenas);
+    meus.forEach((m, i) => { const p = premiosAposta(m.d, res); q += p.quadra; qi += p.quina; se += p.sena; if (p.quadra + p.quina + p.sena) ocorr.push(`Jogo ${i + 1} no ${s.concurso ? "concurso " + s.concurso : "sorteio"}: ${faixa(p.h)}`); });
+  }
+  const jogosSimples = meus.reduce((a, m) => a + premiosAposta(m.d, new Set(m.d)).sena, 0);
+  custo = jogosSimples * 6 * hist.length;
+  $("simRes").innerHTML = `<div class="kpis"><div class="kpi"><b>${hist.length}</b><span>concursos testados</span></div><div class="kpi"><b>${q}</b><span>quadras</span></div><div class="kpi"><b>${qi}</b><span>quinas</span></div><div class="kpi"><b>${se}</b><span>senas</span></div><div class="kpi"><b>${brl(custo)}</b><span>teria custado</span></div></div>
+    ${ocorr.length ? "<p class='m'>" + ocorr.slice(0, 30).join("<br>") + (ocorr.length > 30 ? "<br>..." : "") + "</p>" : "<p class='m'>Nenhum prêmio nesse período.</p>"}
+    <p class="m">Resultado passado não indica resultado futuro: o teste mostra só o que teria acontecido.</p>`;
+};
+
+// ---------- estatísticas
+const C6 = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+function estatisticas() {
+  if (!hist.length) return;
+  const atraso = Array(61).fill(hist.length);
+  for (let n = 1; n <= 60; n++) { const i = hist.findIndex(s => s.dezenas.includes(n)); if (i >= 0) atraso[n] = i; }
+  const top = Array.from({ length: 60 }, (_, i) => i + 1).sort((a, b) => atraso[b] - atraso[a]).slice(0, 10);
+  $("atrasos").innerHTML = top.map(n => `<div><span class="bola">${dois(n)}</span>${atraso[n] >= hist.length ? "+" + hist.length : atraso[n]} conc.</div>`).join("");
+  const somas = sorteios.map(s => soma(s.dezenas)), med = somas.reduce((a, b) => a + b, 0) / somas.length;
+  const fx = [[21, 114], [115, 161], [162, 208], [209, 255], [256, 345]];
+  const cont = fx.map(([a, b]) => somas.filter(v => v >= a && v <= b).length);
+  const mx = Math.max(...cont, 1);
+  $("somaBox").innerHTML = `<div class="kpis"><div class="kpi"><b>${Math.round(med)}</b><span>soma média</span></div><div class="kpi"><b>${Math.min(...somas)}–${Math.max(...somas)}</b><span>menor e maior</span></div></div>
+   <div class="barras">${fx.map(([a, b], i) => `<div class="barra"><span>${a} a ${b}</span><div class="t"><i style="width:${100 * cont[i] / mx}%"></i></div><span>${cont[i]}</span></div>`).join("")}</div>`;
+  const tot = C6(60, 6);
+  $("paresBox").innerHTML = [0, 1, 2, 3, 4, 5, 6].map(k => {
+    const obs = sorteios.filter(s => par(s.dezenas) === k).length / sorteios.length * 100;
+    const esp = C6(30, k) * C6(30, 6 - k) / tot * 100;
+    return `<div class="barra"><span>${k} par${k === 1 ? "" : "es"}, ${6 - k} ímp.</span><div class="t"><i style="width:${Math.min(100, obs * 2)}%"></i><u style="left:${Math.min(99, esp * 2)}%"></u></div><span>${obs.toFixed(0)}%</span></div>`;
+  }).join("");
+}
+$("selPeriodo").onchange = () => { periodo = +$("selPeriodo").value; if (hist.length) aplicarPeriodo(); };
+
+// ---------- bolão
+function bolao() {
+  const p = Math.max(1, +$("bPessoas").value || 1), j = Math.max(1, +$("bJogos").value || 1), pr = Math.max(0, +$("bPreco").value || 0);
+  const total = j * pr, cota = total / p;
+  const prox = hist[0] && hist[0].concurso ? `concurso ${hist[0].concurso + 1}` : "próximo concurso";
+  const lista = meus.length && +$("bJogos").value === meus.length ? "\n\nJogos:\n" + meus.map((m, i) => `${i + 1}) ${m.d.map(dois).join(" ")}`).join("\n") : "";
+  $("bolaoTxt").textContent = `Bolão da Mega-Sena (${prox})\n${j} jogo(s), total ${brl(total)}\n${p} participantes: ${brl(cota)} por pessoa${lista}\n\nLembrando: é por diversão, toda combinação tem a mesma chance.`;
+}
+for (const id of ["bPessoas", "bJogos", "bPreco"]) $(id).addEventListener("input", bolao);
+$("btnBolaoMeus").onclick = () => { if (!meus.length) { $("bolaoMsg").textContent = "Você ainda não tem jogos salvos."; return; } $("bJogos").value = meus.length; $("bolaoMsg").textContent = ""; bolao(); };
+$("btnBolaoCopiar").onclick = async () => { try { await navigator.clipboard.writeText($("bolaoTxt").textContent); $("bolaoMsg").textContent = "Texto copiado."; } catch (e) { $("bolaoMsg").textContent = "Selecione o texto e copie."; } };
+bolao();
+
+// ---------- aposta múltipla
+$("multTab").innerHTML = Array.from({ length: 15 }, (_, i) => i + 6).map(n => {
+  const c = C6(n, 6);
+  return `<tr><td>${n}</td><td class="n">${c.toLocaleString("pt-BR")}</td><td class="n">${brl(c * 6)}</td><td class="n">1 em ${Math.round(50063860 / c).toLocaleString("pt-BR")}</td></tr>`;
+}).join("");
+
+// ---------- login, assinatura e início
+let usuario = null;
+$("btnSair").onclick = async () => { await sb.auth.signOut(); location.href = "index.html"; };
+async function telaAssinatura(ativo) {
+  const cfg = await lerConfig();
+  const { data: a } = await sb.from("assinaturas").select("*").eq("user_id", usuario.id).maybeSingle();
+  const st = a?.status || "inativa";
+  const fim = a?.expira_em ? ` até ${dataBR(a.expira_em)}` : "";
+  const txt = { ativa: `Ativa${fim} (${a?.metodo || ""}).`, cancelada: `Cancelada; acesso${fim}.`, pendente: "Aguardando confirmação do pagamento.", bloqueada: "Bloqueada. Fale com o suporte.", inativa: "Você ainda não tem uma assinatura ativa." }[st] || st;
+  $("assStatus").innerHTML = `<span class="selo ${esc(st)}">${esc(st)}</span> ${esc(txt)}`;
+  $("assPreco").textContent = brl(cfg.preco_mensal);
+  $("pixDias").textContent = cfg.dias_pix || "30";
+  $("pixDados").innerHTML = cfg.chave_pix ? `Chave Pix: <b>${esc(cfg.chave_pix)}</b><br>Favorecido: ${esc(cfg.nome_pix || "")}<br>Valor: <b>${brl(cfg.preco_mensal)}</b>` : "Chave Pix ainda não configurada.";
+  $("assPlanos").hidden = st === "bloqueada" || (ativo && st === "ativa" && a?.metodo === "mercadopago");
+  const { data: ped } = await sb.from("pedidos_pix").select("status,criado_em").eq("user_id", usuario.id).eq("status", "aguardando").limit(1);
+  if (ped?.length) $("pixMsg").textContent = `Pix avisado em ${dataBR(ped[0].criado_em)}, aguardando aprovação.`;
+  $("pixMsg").className = "msg ok";
+  return cfg;
+}
+$("btnMP").onclick = async () => {
+  $("btnMP").disabled = true; $("mpMsg").className = "msg"; $("mpMsg").textContent = "Abrindo o Mercado Pago...";
+  const { data, error } = await sb.functions.invoke("mp-assinar");
+  if (error || !data?.link) { $("mpMsg").className = "msg erro"; $("mpMsg").textContent = "Não consegui iniciar o pagamento. Tente de novo ou use Pix."; $("btnMP").disabled = false; return; }
+  location.href = data.link;
+};
+$("btnPix").onclick = async () => {
+  const cfg = await lerConfig();
+  const { error } = await sb.from("pedidos_pix").insert({ user_id: usuario.id, valor: Number(cfg.preco_mensal), observacao: $("pixObs").value.slice(0, 200) });
+  $("pixMsg").className = error ? "msg erro" : "msg ok";
+  $("pixMsg").textContent = error ? "Não consegui registrar: " + error.message : "Recebido! Seu acesso será liberado assim que o Pix for conferido.";
+};
+async function iniciar() {
+  const s = await sessao();
+  if (!s) { location.href = "index.html"; return; }
+  usuario = s.user;
+  $("uEmail").textContent = usuario.email;
+  const { data: perfil } = await sb.from("perfis").select("admin").eq("id", usuario.id).maybeSingle();
+  $("lnkAdmin").hidden = !perfil?.admin;
+  const { data: ativo } = await sb.rpc("assinante_ativo");
+  await telaAssinatura(ativo);
+  if (!ativo) {
+    document.querySelectorAll(".abas a").forEach(a => { if (a.dataset.aba !== "assinatura") a.hidden = true; });
+    $("btnGerar").hidden = $("btnBuscar").hidden = true;
+    $("status").textContent = "Assine para liberar os palpites, fechamentos, estatísticas e o conferidor.";
+    $("ultTit").textContent = "Conteúdo para assinantes";
+    abrirAba("assinatura");
+    return;
+  }
+  await buscar();
+  await carregarMeus();
+}
+
+// ---------- abas
+const ABAS = ["palpites", "fechamento", "meus-jogos", "estatisticas", "ferramentas", "assinatura"];
+function abrirAba(nome) {
+  if (!ABAS.includes(nome) || document.querySelector(`[data-aba="${nome}"]`).hidden) nome = document.querySelector(".abas a:not([hidden])").dataset.aba;
+  for (const a of ABAS) {
+    $("aba-" + a).hidden = a !== nome;
+    document.querySelector(`[data-aba="${a}"]`).setAttribute("aria-current", a === nome ? "page" : "false");
+  }
+}
+document.querySelector(".abas").onclick = e => {
+  const b = e.target.closest("[data-aba]"); if (!b) return;
+  e.preventDefault(); abrirAba(b.dataset.aba);
+  try { history.replaceState(null, "", "#" + b.dataset.aba); } catch (er) {}
+};
+window.addEventListener("hashchange", () => abrirAba(location.hash.slice(1)));
+abrirAba(location.hash.slice(1));
+
+await iniciar();
+})();
+</script>
+</body>
+</html>
