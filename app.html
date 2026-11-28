@@ -182,6 +182,15 @@
         </div>
       </div>
     </div>
+    <div class="card" id="reembolso">
+      <h2>Reembolso e atendimento</h2>
+      <p class="desc">Você pode pedir o reembolso integral em até 7 dias após o pagamento. Depois disso, é só cancelar: o acesso continua até o fim do período pago. Use este formulário também para dúvidas ou pedidos sobre os seus dados. A Equipe Palpites Mega responde pelo e-mail da sua conta.</p>
+      <div class="form">
+        <label>Escreva sua mensagem<textarea id="reembMotivo" maxlength="1000" rows="3" placeholder="Ex.: quero o reembolso porque assinei por engano"></textarea></label>
+        <button id="btnReemb" class="sec">Enviar pedido</button>
+        <p id="reembMsg" class="msg" role="status"></p>
+      </div>
+    </div>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -557,6 +566,23 @@ $("btnPix").onclick = async () => {
   $("pixMsg").className = error ? "msg erro" : "msg ok";
   $("pixMsg").textContent = error ? "Não consegui registrar: " + error.message : "Recebido! Seu acesso será liberado assim que o Pix for conferido.";
 };
+async function statusReembolso() {
+  const { data } = await sb.from("pedidos_reembolso").select("status,criado_em").eq("user_id", usuario.id).order("id", { ascending: false }).limit(1);
+  const p = data?.[0];
+  if (!p) return;
+  const t = { aberto: `Pedido enviado em ${dataBR(p.criado_em)}. Vamos responder pelo seu e-mail.`, devolvido: `Reembolso feito (pedido de ${dataBR(p.criado_em)}).`, recusado: `Pedido de ${dataBR(p.criado_em)} analisado. Veja a resposta no seu e-mail.` }[p.status];
+  $("reembMsg").className = "msg ok"; $("reembMsg").textContent = t || "";
+}
+$("btnReemb").onclick = async () => {
+  const motivo = $("reembMotivo").value.trim();
+  if (motivo.length < 3) { $("reembMsg").className = "msg erro"; $("reembMsg").textContent = "Escreva o motivo em poucas palavras."; return; }
+  $("btnReemb").disabled = true;
+  const { error } = await sb.from("pedidos_reembolso").insert({ user_id: usuario.id, motivo });
+  $("btnReemb").disabled = false;
+  $("reembMsg").className = error ? "msg erro" : "msg ok";
+  $("reembMsg").textContent = error ? "Não consegui enviar: " + error.message : "Pedido enviado! Vamos responder pelo e-mail da sua conta.";
+  if (!error) $("reembMotivo").value = "";
+};
 async function iniciar() {
   const s = await sessao();
   if (!s) { location.href = "index.html"; return; }
@@ -566,6 +592,7 @@ async function iniciar() {
   $("lnkAdmin").hidden = !perfil?.admin;
   const { data: ativo } = await sb.rpc("assinante_ativo");
   await telaAssinatura(ativo);
+  statusReembolso();
   if (ativo) {
     const chave = "pixel_assinou_" + usuario.id;
     if (!localStorage.getItem(chave)) { pixel("Subscribe", { currency: "BRL" }); localStorage.setItem(chave, "1"); }
