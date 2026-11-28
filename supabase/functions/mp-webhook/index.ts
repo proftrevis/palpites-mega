@@ -24,7 +24,18 @@ Deno.serve(async (req) => {
   const tipo = corpo.type ?? u.searchParams.get("type") ?? u.searchParams.get("topic");
   const dataId = String(corpo?.data?.id ?? u.searchParams.get("data.id") ?? u.searchParams.get("id") ?? "");
   if (!dataId) return new Response("sem id", { status: 200 });
-  if (!(await assinaturaValida(req, dataId))) return new Response("assinatura inválida", { status: 401 });
+  const valida = await assinaturaValida(req, dataId);
+
+  // Pix avulso: a fonte da verdade é a consulta ao Mercado Pago com o nosso token.
+  if (tipo === "payment") {
+    const pg = await (await fetch(`${MP}/v1/payments/${dataId}`, { headers: tok() })).json();
+    if (pg.status === "approved" && pg.payment_method_id === "pix") {
+      const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      await sb.rpc("pix_confirmado", { pagamento: String(pg.id) });
+    }
+    return new Response("ok", { status: 200 });
+  }
+  if (!valida) return new Response("assinatura inválida", { status: 401 });
 
   let preId = dataId;
   if (tipo === "subscription_authorized_payment") {

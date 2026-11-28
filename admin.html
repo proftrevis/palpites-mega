@@ -100,7 +100,7 @@ async function carregar() {
   const ativos = Object.values(ass).filter(x => (x.status === "ativa" && (!x.expira_em || new Date(x.expira_em) > agora)) || (x.status === "cancelada" && x.expira_em && new Date(x.expira_em) > agora));
   const mes = (px || []).filter(x => x.status === "aprovado" && new Date(x.decidido_em).getMonth() === agora.getMonth() && new Date(x.decidido_em).getFullYear() === agora.getFullYear());
   const mp = ativos.filter(x => x.metodo === "mercadopago").length;
-  const pend = (px || []).filter(x => x.status === "aguardando");
+  const pend = (px || []).filter(x => x.status === "aguardando" && !x.mp_payment_id);
   $("nPix").textContent = pend.length ? `(${pend.length})` : "";
   $("kpis").innerHTML = [
     [perfis.length, "usuários cadastrados"], [ativos.length, "assinantes ativos"], [mp, "pelo Mercado Pago"],
@@ -109,7 +109,7 @@ async function carregar() {
   ].map(([v, t]) => `<div class="kpi"><b>${esc(v)}</b><span>${t}</span></div>`).join("");
   $("tPix").innerHTML = pend.length ? pend.map(x => `<tr><td>${new Date(x.criado_em).toLocaleString("pt-BR")}</td><td>${nome(x.user_id)}</td><td class="n">${brl(x.valor)}</td><td>${esc(x.observacao)}</td>
     <td><div class="acoes-mini"><button data-pix="${x.id}" data-ok="1">Aprovar</button><button class="perigo" data-pix="${x.id}" data-ok="0">Recusar</button></div></td></tr>`).join("") : '<tr><td colspan="5" class="m">Nenhum Pix aguardando.</td></tr>';
-  $("tPixHist").innerHTML = (px || []).filter(x => x.status !== "aguardando").slice(0, 30).map(x => `<tr><td>${dataBR(x.decidido_em)}</td><td>${nome(x.user_id)}</td><td class="n">${brl(x.valor)}</td><td><span class="selo ${esc(x.status)}">${esc(x.status)}</span></td></tr>`).join("");
+  $("tPixHist").innerHTML = (px || []).filter(x => x.status !== "aguardando").slice(0, 30).map(x => `<tr><td>${dataBR(x.decidido_em)}</td><td>${nome(x.user_id)}</td><td class="n">${brl(x.valor)}</td><td><span class="selo ${esc(x.status)}">${esc(x.status)}</span>${x.mp_payment_id ? ' <span class="m">automático</span>' : ""}</td></tr>`).join("");
   desenharUsuarios();
   $("cPreco").value = cfg.preco_mensal; $("cPrecoComp").value = cfg.preco_compartilhado || "12.90"; $("cDias").value = cfg.dias_pix; $("cChave").value = cfg.chave_pix || ""; $("cNome").value = cfg.nome_pix || "";
 }

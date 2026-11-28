@@ -153,3 +153,4 @@ button.perigo{background:light-dark(#fdeaea,#3a1717);color:light-dark(#a32020,#f
 .comp img{height:auto}
 .hero svg.fundo{display:none}
 .hero h1{font-size:clamp(40px,6vw,72px)}
+.pixqr{margin-top:12px;display:grid;gap:4px;justify-items:start}.pixqr img{background:#fff;border-radius:14px;padding:8px;width:220px;height:220px}

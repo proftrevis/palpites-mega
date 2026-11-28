@@ -159,13 +159,23 @@
           </div>
           <div class="card" style="box-shadow:none">
             <h2>Pix</h2>
-            <p class="desc">Pague por Pix e avise aqui. O acesso é liberado assim que o pagamento for conferido (<span id="pixDias">30</span> dias por pagamento).</p>
-            <div class="pix" id="pixDados">—</div>
-            <div class="form" style="margin-top:12px">
-              <label>Observação (opcional)<input id="pixObs" maxlength="200" placeholder="Ex.: nome de quem pagou, horário"></label>
-              <button id="btnPix" class="sec">Já paguei o Pix</button>
-              <p id="pixMsg" class="msg"></p>
+            <p class="desc">Pague por Pix pelo Mercado Pago e o acesso é liberado sozinho em instantes (<span id="pixDias">30</span> dias por pagamento, sem renovação automática).</p>
+            <button id="btnPixMP">Gerar Pix</button>
+            <div id="pixQR" class="pixqr" hidden>
+              <img id="pixImg" alt="QR Code do Pix" width="220" height="220">
+              <p class="m" style="margin:8px 0 4px">Pix copia e cola:</p>
+              <textarea id="pixCola" readonly rows="3" style="min-height:0"></textarea>
+              <div class="row"><button id="btnCopiar" class="sec" type="button">Copiar código</button><span id="pixValor" class="m"></span></div>
             </div>
+            <p id="pixMsg" class="msg" role="status"></p>
+            <details id="pixManual" hidden style="margin-top:8px">
+              <summary>Pagou direto na chave Pix? Avise aqui</summary>
+              <div class="pix" id="pixDados" style="margin-top:8px">—</div>
+              <div class="form" style="margin-top:12px">
+                <label>Observação (opcional)<input id="pixObs" maxlength="200" placeholder="Ex.: nome de quem pagou, horário"></label>
+                <button id="btnPix" class="sec">Já paguei o Pix</button>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -493,9 +503,10 @@ async function telaAssinatura(ativo = ultimoAtivo) {
   $("assPrecoComp").textContent = brl(cfg.preco_compartilhado || cfg.preco_mensal);
   $("assComp").hidden = comp;
   $("pixDias").textContent = cfg.dias_pix || "30";
+  $("pixManual").hidden = !cfg.chave_pix;
   $("pixDados").innerHTML = cfg.chave_pix ? `Chave Pix: <b>${esc(cfg.chave_pix)}</b><br>Favorecido: ${esc(cfg.nome_pix || "")}<br>Valor: <b>${brl(cfg.preco)}</b>` : "Chave Pix ainda não configurada.";
   $("assPlanos").hidden = st === "bloqueada" || (ativo && st === "ativa" && a?.metodo === "mercadopago");
-  const { data: ped } = await sb.from("pedidos_pix").select("status,criado_em").eq("user_id", usuario.id).eq("status", "aguardando").limit(1);
+  const { data: ped } = await sb.from("pedidos_pix").select("status,criado_em").eq("user_id", usuario.id).eq("status", "aguardando").is("mp_payment_id", null).limit(1);
   if (ped?.length) $("pixMsg").textContent = `Pix avisado em ${dataBR(ped[0].criado_em)}, aguardando aprovação.`;
   $("pixMsg").className = "msg ok";
   return cfg;
@@ -508,6 +519,35 @@ $("btnMP").onclick = async () => {
 };
 montarCompartilhar($("assRedes"));
 document.addEventListener("compartilhou", () => telaAssinatura());
+let pixTimer = null;
+$("btnPixMP").onclick = async () => {
+  $("btnPixMP").disabled = true; $("pixMsg").className = "msg"; $("pixMsg").textContent = "Gerando o Pix...";
+  const { data, error } = await sb.functions.invoke("mp-pix");
+  $("btnPixMP").disabled = false;
+  if (error || !data?.copia_cola) { $("pixMsg").className = "msg erro"; $("pixMsg").textContent = "Não consegui gerar o Pix agora. Tente de novo em instantes."; return; }
+  $("pixImg").src = "data:image/png;base64," + data.qr_base64;
+  $("pixCola").value = data.copia_cola;
+  $("pixValor").textContent = "Valor: " + brl(data.valor);
+  $("pixQR").hidden = false; $("btnPixMP").textContent = "Gerar outro Pix";
+  $("pixMsg").textContent = "Aguardando o pagamento... esta tela atualiza sozinha. O código vale por 1 hora.";
+  clearInterval(pixTimer);
+  let n = 0;
+  pixTimer = setInterval(async () => {
+    if (++n > 240) return clearInterval(pixTimer);
+    const r = await sb.functions.invoke("mp-pix?id=" + encodeURIComponent(data.id));
+    if (r.data?.status === "aprovado") {
+      clearInterval(pixTimer);
+      $("pixQR").hidden = true;
+      $("pixMsg").className = "msg ok"; $("pixMsg").textContent = "Pagamento confirmado! Liberando seu acesso...";
+      setTimeout(() => location.reload(), 1500);
+    }
+  }, 5000);
+};
+$("btnCopiar").onclick = async () => {
+  try { await navigator.clipboard.writeText($("pixCola").value); $("btnCopiar").textContent = "Copiado!"; }
+  catch { $("pixCola").select(); }
+  setTimeout(() => $("btnCopiar").textContent = "Copiar código", 2000);
+};
 $("btnPix").onclick = async () => {
   const cfg = await telaAssinatura();
   const { error } = await sb.from("pedidos_pix").insert({ user_id: usuario.id, valor: Number(cfg.preco), observacao: $("pixObs").value.slice(0, 200) });
