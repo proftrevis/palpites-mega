@@ -22,7 +22,7 @@ Os resultados ficam numa tabela que só assinantes ativos conseguem ler: é isso
 ### 1. Supabase
 1. Crie um projeto em supabase.com.
 2. Em **SQL Editor**, cole o conteúdo de `supabase/schema.sql` e clique em **Run**.
-3. Em **Authentication > URL Configuration**, coloque o endereço do site (ex.: `https://proftrevis.github.io/palpites-mega/`) em *Site URL* e em *Redirect URLs*.
+3. Em **Authentication > URL Configuration**, coloque o endereço do site (ex.: `https://palpitesmega.com.br/`) em *Site URL* e em *Redirect URLs*.
 4. Copie a *Project URL* e a chave *anon public* (Settings > API) para `js/config.js`.
 
 ### 2. Funções (precisa do Supabase CLI: `npm i -g supabase`)
@@ -32,7 +32,7 @@ supabase link --project-ref SEU_PROJECT_REF
 supabase functions deploy resultados
 supabase functions deploy mp-assinar
 supabase functions deploy mp-webhook --no-verify-jwt
-supabase secrets set SITE_URL=https://proftrevis.github.io/palpites-mega
+supabase secrets set SITE_URL=https://palpitesmega.com.br
 supabase secrets set MP_ACCESS_TOKEN=SEU_ACCESS_TOKEN_DO_MERCADO_PAGO
 supabase secrets set MP_WEBHOOK_SECRET=SUA_ASSINATURA_SECRETA_DO_WEBHOOK
 ```

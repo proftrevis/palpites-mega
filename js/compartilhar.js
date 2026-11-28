@@ -1,6 +1,6 @@
 // Desconto por compartilhamento: quem divulga o site paga o preço com desconto.
 // Não há como confirmar a postagem nas redes; vale o clique em compartilhar.
-const SITE = "https://proftrevis.github.io/palpites-mega/";
+const SITE = "https://palpitesmega.com.br/";
 const TEXTO = "Conheci o Lucky, o coelho dos palpites da Mega-Sena: palpites, fechamentos e conferidor num só lugar.";
 const ARTE = "img/compartilhar.jpg";
 
