@@ -46,7 +46,7 @@ begin
     perform net.http_post(
       url := 'https://formsubmit.co/ajax/' || destino,
       body := jsonb_build_object(
-        '_subject', 'Pedido de reembolso - Palpites Mega',
+        '_subject', 'Atendimento (reembolso) - Palpites Mega',
         '_template', 'table',
         '_captcha', 'false',
         'Nome', coalesce(nome_u, ''),
