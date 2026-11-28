@@ -21,6 +21,7 @@
 <nav class="abas" aria-label="Seções"><div>
   <a href="#resumo" data-aba="resumo">Resumo</a>
   <a href="#pix" data-aba="pix">Pix pendentes <span id="nPix"></span></a>
+  <a href="#reembolsos" data-aba="reembolsos">Reembolsos <span id="nReemb"></span></a>
   <a href="#assinantes" data-aba="assinantes">Assinantes</a>
   <a href="#config" data-aba="config">Configurações</a>
 </div></nav>
@@ -41,6 +42,16 @@
       <p class="desc">Confira no extrato do seu banco e aprove. A aprovação libera (ou estende) o acesso pelo número de dias definido nas configurações.</p>
       <div class="scroll"><table class="tab"><thead><tr><th>Data</th><th>Usuário</th><th class="n">Valor</th><th>Observação</th><th></th></tr></thead><tbody id="tPix"></tbody></table></div>
       <details style="margin-top:14px"><summary>Últimos decididos</summary><div class="scroll"><table class="tab"><tbody id="tPixHist"></tbody></table></div></details>
+    </div>
+  </section>
+
+  <section class="aba" id="aba-reembolsos" hidden>
+    <div class="card">
+      <h2>Pedidos de reembolso</h2>
+      <p class="desc">Para devolver: no Mercado Pago, abra o pagamento em Atividade e clique em Devolver. Se for cartão, cancele também a assinatura em Assinaturas para não cobrar no mês seguinte. Depois clique em "Devolvido" aqui: o acesso é encerrado na hora.</p>
+      <div class="scroll"><table class="tab"><thead><tr><th>Data</th><th>Usuário</th><th>Motivo</th><th></th></tr></thead><tbody id="tReemb"></tbody></table></div>
+      <p id="reembMsg" class="msg"></p>
+      <details style="margin-top:14px"><summary>Últimos decididos</summary><div class="scroll"><table class="tab"><tbody id="tReembHist"></tbody></table></div></details>
     </div>
   </section>
 
@@ -82,7 +93,7 @@ $("btnSair").onclick = async () => { await sb.auth.signOut(); location.href = "i
 const { data: eu } = await sb.from("perfis").select("admin").eq("id", s.user.id).maybeSingle();
 if (!eu?.admin) { document.querySelectorAll(".aba,.abas").forEach(e => e.hidden = true); $("negado").hidden = false; return; }
 
-const ABAS = ["resumo", "pix", "assinantes", "config"];
+const ABAS = ["resumo", "pix", "reembolsos", "assinantes", "config"];
 function abrir(n) { if (!ABAS.includes(n)) n = "resumo"; for (const a of ABAS) { $("aba-" + a).hidden = a !== n; document.querySelector(`[data-aba="${a}"]`).setAttribute("aria-current", a === n ? "page" : "false"); } }
 window.addEventListener("hashchange", () => abrir(location.hash.slice(1)));
 abrir(location.hash.slice(1));
@@ -90,11 +101,12 @@ abrir(location.hash.slice(1));
 let perfis = [], ass = {}, cfg = {};
 async function carregar() {
   cfg = await lerConfig();
-  const [{ data: p }, { data: a }, { data: px }, { count: nRes }] = await Promise.all([
+  const [{ data: p }, { data: a }, { data: px }, { count: nRes }, { data: rb }] = await Promise.all([
     sb.from("perfis").select("id,email,nome,admin,criado_em").order("criado_em", { ascending: false }),
     sb.from("assinaturas").select("*"),
     sb.from("pedidos_pix").select("*").order("criado_em", { ascending: false }).limit(200),
     sb.from("resultados").select("concurso", { count: "exact", head: true }),
+    sb.from("pedidos_reembolso").select("*").order("criado_em", { ascending: false }).limit(200),
   ]);
   perfis = p || []; ass = Object.fromEntries((a || []).map(x => [x.user_id, x]));
   const nome = id => { const u = perfis.find(x => x.id === id); return u ? esc(u.nome ? `${u.nome} (${u.email})` : u.email) : "—"; };
@@ -112,6 +124,11 @@ async function carregar() {
   $("tPix").innerHTML = pend.length ? pend.map(x => `<tr><td>${new Date(x.criado_em).toLocaleString("pt-BR")}</td><td>${nome(x.user_id)}</td><td class="n">${brl(x.valor)}</td><td>${esc(x.observacao)}</td>
     <td><div class="acoes-mini"><button data-pix="${x.id}" data-ok="1">Aprovar</button><button class="perigo" data-pix="${x.id}" data-ok="0">Recusar</button></div></td></tr>`).join("") : '<tr><td colspan="5" class="m">Nenhum Pix aguardando.</td></tr>';
   $("tPixHist").innerHTML = (px || []).filter(x => x.status !== "aguardando").slice(0, 30).map(x => `<tr><td>${dataBR(x.decidido_em)}</td><td>${nome(x.user_id)}</td><td class="n">${brl(x.valor)}</td><td><span class="selo ${esc(x.status)}">${esc(x.status)}</span>${x.mp_payment_id ? ' <span class="m">automático</span>' : ""}</td></tr>`).join("");
+  const abertos = (rb || []).filter(x => x.status === "aberto");
+  $("nReemb").textContent = abertos.length ? `(${abertos.length})` : "";
+  $("tReemb").innerHTML = abertos.length ? abertos.map(x => `<tr><td>${new Date(x.criado_em).toLocaleString("pt-BR")}</td><td>${nome(x.user_id)}</td><td>${esc(x.motivo)}</td>
+    <td><div class="acoes-mini"><button data-reemb="${x.id}" data-ok="1">Devolvido</button><button class="perigo" data-reemb="${x.id}" data-ok="0">Recusar</button></div></td></tr>`).join("") : '<tr><td colspan="4" class="m">Nenhum pedido aberto.</td></tr>';
+  $("tReembHist").innerHTML = (rb || []).filter(x => x.status !== "aberto").slice(0, 30).map(x => `<tr><td>${dataBR(x.decidido_em)}</td><td>${nome(x.user_id)}</td><td>${esc(x.motivo)}</td><td><span class="selo">${esc(x.status)}</span></td></tr>`).join("");
   desenharUsuarios();
   $("cPreco").value = cfg.preco_mensal; $("cPrecoComp").value = cfg.preco_compartilhado || "12.90"; $("cDias").value = cfg.dias_pix; $("cChave").value = cfg.chave_pix || ""; $("cNome").value = cfg.nome_pix || "";
 }
@@ -129,6 +146,14 @@ $("tPix").onclick = async e => {
   b.disabled = true;
   const { error } = await sb.rpc("aprovar_pix", { pedido: +b.dataset.pix, aprovar: b.dataset.ok === "1" });
   if (error) alertar(error.message);
+  await carregar();
+};
+$("tReemb").onclick = async e => {
+  const b = e.target.closest("[data-reemb]"); if (!b) return;
+  b.disabled = true;
+  const { error } = await sb.rpc("decidir_reembolso", { pedido: +b.dataset.reemb, devolvido: b.dataset.ok === "1" });
+  $("reembMsg").className = error ? "msg erro" : "msg ok";
+  $("reembMsg").textContent = error ? error.message : (b.dataset.ok === "1" ? "Marcado como devolvido; acesso encerrado." : "Pedido recusado.");
   await carregar();
 };
 $("tUsu").onclick = async e => {
