@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://mnknqtsllfzivffquhnx.supabase.co wss://mnknqtsllfzivffquhnx.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.facebook.com; connect-src 'self' https://mnknqtsllfzivffquhnx.supabase.co wss://mnknqtsllfzivffquhnx.supabase.co https://www.facebook.com https://connect.facebook.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Palpites Mega-Sena</title>
-<meta name="description" content="Palpites pela frequência recente, fechamentos com garantia, conferidor e estatísticas da Mega-Sena.">
+<meta name="description" content="Organize seus jogos: gerador com filtros, fechamentos de 12 dezenas, conferidor, simulador histórico, estatísticas e bolão.">
 <meta property="og:title" content="Palpites Mega com o Lucky">
-<meta property="og:description" content="Palpites, fechamentos com garantia e conferidor da Mega-Sena.">
+<meta property="og:description" content="Seus jogos organizados: gerador, fechamentos, conferidor e bolão.">
 <meta property="og:image" content="https://proftrevis.github.io/palpites-mega/img/compartilhar.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@
       <span class="script">seu coelho da sorte</span>
       <h1>Palpites Mega</h1>
       <span class="tarja">Mega-Sena organizada</span>
-      <p class="sub" style="margin-top:14px">Palpites pela frequência recente, fechamentos de 12 dezenas com garantia de quadra e quina, conferidor automático, simulador histórico e estatísticas sempre atualizadas.</p>
+      <p class="sub" style="margin-top:14px">Gerador de jogos com filtros, fechamentos de 12 dezenas, conferidor automático, simulador histórico, estatísticas e bolão. Tudo num lugar só.</p>
       <div class="acoes"><a href="#entrar"><button class="claro">Entrar ou criar conta</button></a><a href="#desconto"><button class="vidro">Quero o desconto</button></a></div>
       <p class="preco-hero" id="precoHero"></p>
     </div>
@@ -35,8 +35,8 @@
 <main style="padding-top:28px">
   <section class="aba">
     <div class="lista-feat">
-      <div><i>🎯</i><b>Palpites inteligentes</b><p>6 jogos com 36 dezenas diferentes, com peso para as que mais saíram e filtros opcionais de pares e soma.</p></div>
-      <div><i>🔒</i><b>Fechamentos com garantia</b><p>Escolha 12 dezenas e receba de 6 a 132 jogos com garantia matemática de quadra ou quina.</p></div>
+      <div><i>🎯</i><b>Gerador de jogos</b><p>6 jogos com 36 dezenas diferentes, com filtros opcionais de pares, ímpares e soma.</p></div>
+      <div><i>🔒</i><b>Fechamentos de 12 dezenas</b><p>Escolha 12 dezenas e receba de 6 a 132 jogos. Se 6 das suas 12 dezenas forem sorteadas, a quadra (ou a quina, no fechamento maior) é garantida.</p></div>
       <div><i>✅</i><b>Conferidor e simulador</b><p>Salve seus jogos, confira cada concurso e veja quanto eles teriam premiado no histórico.</p></div>
       <div><i>📊</i><b>Estatísticas e bolão</b><p>Atrasos, pares e ímpares, soma das dezenas, calculadora de bolão e comparação com apostas múltiplas.</p></div>
     </div>
@@ -83,9 +83,10 @@
     </div>
   </section>
 </main>
-<footer class="rodape">Palpites Mega não tem ligação com a Caixa. Proibido para menores de 18 anos. Jogue com responsabilidade.</footer>
+<footer class="rodape">Palpites Mega não tem ligação com a Caixa, não vende apostas e não aumenta a chance de ganhar. Proibido para menores de 18 anos. Jogue com responsabilidade. · <a href="privacidade.html">Privacidade e termos</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
+<script src="js/pixel.js"></script>
 <script src="js/comum.js"></script>
 <script src="js/compartilhar.js"></script>
 <script>
@@ -137,6 +138,7 @@ $("form").onsubmit = async e => {
     } else if (modo === "cadastro") {
       const { data, error } = await sb.auth.signUp({ email, password: senha, options: { data: { nome: $("nome").value.trim() }, emailRedirectTo: location.origin + location.pathname.replace(/[^/]*$/, "") + "app.html" } });
       if (error) return msg(error.message.includes("registered") ? "Esse e-mail já tem conta." : "Não consegui criar a conta: " + error.message);
+      pixel("CompleteRegistration");
       if (data.session) location.href = "app.html";
       else msg("Conta criada! Confirme pelo link que enviamos para o seu e-mail.", true);
     } else if (modo === "esqueci") {
