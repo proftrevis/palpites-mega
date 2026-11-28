@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://mnknqtsllfzivffquhnx.supabase.co wss://mnknqtsllfzivffquhnx.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.facebook.com; connect-src 'self' https://mnknqtsllfzivffquhnx.supabase.co wss://mnknqtsllfzivffquhnx.supabase.co https://www.facebook.com https://connect.facebook.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Palpites Mega-Sena</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
     <div>
       <div class="marca"><i></i>Palpites Mega com o Lucky</div>
       <h1>Palpites da Mega-Sena</h1>
-      <p class="sub">Palpites pela frequência recente, fechamentos com garantia, conferidor e estatísticas, tudo num só lugar.</p>
+      <p class="sub">Gerador de jogos, fechamentos, conferidor e estatísticas, tudo num só lugar.</p>
       <div class="acoes">
         <button id="btnGerar" class="claro" disabled>Gerar novos palpites</button>
         <button id="btnBuscar" class="vidro">Atualizar resultados</button>
@@ -186,6 +186,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
+<script src="js/pixel.js"></script>
 <script src="js/comum.js"></script>
 <script src="js/compartilhar.js"></script>
 <script>
@@ -565,6 +566,10 @@ async function iniciar() {
   $("lnkAdmin").hidden = !perfil?.admin;
   const { data: ativo } = await sb.rpc("assinante_ativo");
   await telaAssinatura(ativo);
+  if (ativo) {
+    const chave = "pixel_assinou_" + usuario.id;
+    if (!localStorage.getItem(chave)) { pixel("Subscribe", { currency: "BRL" }); localStorage.setItem(chave, "1"); }
+  }
   if (!ativo) {
     document.querySelectorAll(".abas a").forEach(a => { if (a.dataset.aba !== "assinatura") a.hidden = true; });
     $("btnGerar").hidden = $("btnBuscar").hidden = true;
