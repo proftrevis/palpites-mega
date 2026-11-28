@@ -85,6 +85,9 @@ begin
 end $$;
 
 grant execute on function public.decidir_reembolso(bigint, boolean) to authenticated;
+grant select, insert on public.pedidos_reembolso to authenticated;
+grant all on public.pedidos_reembolso, public.config_privada to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
 
 -- Depois, rode só no SQL Editor (troque pelo seu e-mail; não salve no repositório):
 -- insert into public.config_privada(chave, valor) values ('email_suporte', 'SEU_EMAIL_AQUI')
