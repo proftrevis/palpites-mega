@@ -78,6 +78,11 @@
           <label class="chk"><input id="dFixado" type="checkbox"> Fixar no topo</label>
           <label class="chk"><input id="dPub" type="checkbox" checked> Publicado</label>
         </div>
+        <div class="filtros" style="margin:0">
+          <label>Vídeo vertical (mp4, opcional)<input id="dVideo" type="file" accept="video/mp4"></label>
+          <label>Capa (jpg ou png)<input id="dCapa" type="file" accept="image/jpeg,image/png"></label>
+        </div>
+        <p class="m" id="dVidInfo" style="margin:0">Vídeo em pé (9:16), até 50 MB. Post grátis: qualquer pessoa logada assiste. Os outros: só assinantes.</p>
         <label>Resumo (1 ou 2 frases, aparece no feed)<input id="dResumo" maxlength="300"></label>
         <label>Texto<textarea id="dCorpo" rows="14" style="font:15px/1.5 Manrope,system-ui,sans-serif" placeholder="## Subtítulo&#10;Parágrafo normal. **negrito**&#10;- item de lista&#10;1. passo numerado&#10;[link para uma aba](#fechamento)"></textarea></label>
         <p class="m" style="margin:0">Formatação: <b>## subtítulo</b>, <b>- lista</b>, <b>1. passos</b>, <b>**negrito**</b>, <b>[texto](#fechamento)</b> para abrir uma aba do app (palpites, fechamento, meus-jogos, estatisticas, ferramentas).</p>
@@ -244,7 +249,7 @@ async function carregarDicas() {
   if (error) { $("tDicas").innerHTML = '<tr><td colspan="4" class="m">Rode o arquivo supabase/migracao-dicas.sql no SQL Editor para ativar as dicas.</td></tr>'; return; }
   dicas = d || [];
   const agora = new Date();
-  $("tDicas").innerHTML = dicas.map(x => `<tr><td>${dataBR(x.publicado_em)}</td><td>${esc(x.titulo)}<br><span class="m">${esc(Dicas.CATS[x.categoria] || x.categoria)}${x.gratis ? " · grátis" : ""}${x.fixado ? " · fixado" : ""}</span></td>
+  $("tDicas").innerHTML = dicas.map(x => `<tr><td>${dataBR(x.publicado_em)}</td><td>${esc(x.titulo)}<br><span class="m">${esc(Dicas.CATS[x.categoria] || x.categoria)}${x.gratis ? " · grátis" : ""}${x.fixado ? " · fixado" : ""}${x.video ? " · vídeo" : ""}</span></td>
     <td><span class="selo ${x.publicado ? (new Date(x.publicado_em) > agora ? "pendente" : "") : "inativa"}">${x.publicado ? (new Date(x.publicado_em) > agora ? "agendado" : "publicado") : "rascunho"}</span></td>
     <td><div class="acoes-mini"><button class="sec" data-ed="${x.id}">Editar</button><button class="perigo" data-del="${x.id}">Apagar</button></div></td></tr>`).join("") || '<tr><td colspan="4" class="m">Nenhuma dica ainda.</td></tr>';
   $("tCont").innerHTML = (c || []).map(x => `<tr><td>${new Date(x.quando).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</td><td>${esc(x.titulo)}<br><span class="m">${esc(x.descricao)}</span></td>
@@ -256,6 +261,15 @@ $("fDica").onsubmit = async e => {
   e.preventDefault();
   const linha = { titulo: $("dTitulo").value.trim(), categoria: $("dCat").value, resumo: $("dResumo").value.trim(), corpo: $("dCorpo").value,
     gratis: $("dGratis").checked, fixado: $("dFixado").checked, publicado: $("dPub").checked, publicado_em: deLocal($("dData").value) };
+  const pasta = linha.gratis ? "gratis" : "assinantes", base = Date.now().toString(36);
+  for (const [campo, inp] of [["video", "dVideo"], ["capa", "dCapa"]]) {
+    const f = $(inp).files[0]; if (!f) continue;
+    $("dMsg").className = "msg"; $("dMsg").textContent = "Enviando " + (campo === "video" ? "o vídeo" : "a capa") + "...";
+    const caminho = `${pasta}/${base}-${campo}.${f.name.split(".").pop().toLowerCase()}`;
+    const up = await sb.storage.from("videos").upload(caminho, f, { contentType: f.type, upsert: true });
+    if (up.error) { $("dMsg").className = "msg erro"; $("dMsg").textContent = "Não consegui enviar o arquivo: " + up.error.message; return; }
+    linha[campo] = caminho;
+  }
   const { error } = editando ? await sb.from("dicas").update(linha).eq("id", editando) : await sb.from("dicas").insert(linha);
   $("dMsg").className = error ? "msg erro" : "msg ok";
   $("dMsg").textContent = error ? error.message : "Dica salva.";
@@ -267,6 +281,7 @@ $("tDicas").onclick = async e => {
     const x = dicas.find(d => d.id === +ed.dataset.ed); editando = x.id;
     $("dTitulo").value = x.titulo; $("dCat").value = x.categoria; $("dResumo").value = x.resumo; $("dCorpo").value = x.corpo;
     $("dGratis").checked = x.gratis; $("dFixado").checked = x.fixado; $("dPub").checked = x.publicado; $("dData").value = paraLocal(x.publicado_em);
+    $("dVidInfo").textContent = x.video ? `Vídeo atual: ${x.video}. Escolha outro arquivo só se quiser trocar.` : "Sem vídeo. Escolha um mp4 para transformar o post em vídeo.";
     $("dTit").textContent = "Editando dica"; $("dPrev").innerHTML = Dicas.md(x.corpo); $("fDica").scrollIntoView({ behavior: "smooth" });
   }
   if (del) {
