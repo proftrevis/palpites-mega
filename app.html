@@ -198,7 +198,7 @@
               <img id="pixImg" alt="QR Code do Pix" width="220" height="220">
               <p class="m" style="margin:8px 0 4px">Pix copia e cola:</p>
               <textarea id="pixCola" readonly rows="3" style="min-height:0"></textarea>
-              <div class="row"><button id="btnCopiar" class="sec" type="button">Copiar código</button><span id="pixValor" class="m"></span></div>
+              <div class="row"><button id="btnCopiarPix" class="sec" type="button">Copiar código</button><span id="pixValor" class="m"></span></div>
             </div>
             <p id="pixMsg" class="msg" role="status"></p>
             <details id="pixManual" hidden style="margin-top:8px">
@@ -601,10 +601,10 @@ $("btnPixMP").onclick = async () => {
     }
   }, 5000);
 };
-$("btnCopiar").onclick = async () => {
-  try { await navigator.clipboard.writeText($("pixCola").value); $("btnCopiar").textContent = "Copiado!"; }
+$("btnCopiarPix").onclick = async () => {
+  try { await navigator.clipboard.writeText($("pixCola").value); $("btnCopiarPix").textContent = "Copiado!"; }
   catch { $("pixCola").select(); }
-  setTimeout(() => $("btnCopiar").textContent = "Copiar código", 2000);
+  setTimeout(() => $("btnCopiarPix").textContent = "Copiar código", 2000);
 };
 $("btnPix").onclick = async () => {
   const cfg = await telaAssinatura();
