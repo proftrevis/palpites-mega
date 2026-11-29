@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.facebook.com; connect-src 'self' https://mnknqtsllfzivffquhnx.supabase.co wss://mnknqtsllfzivffquhnx.supabase.co https://www.facebook.com https://connect.facebook.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://www.facebook.com https://mnknqtsllfzivffquhnx.supabase.co; media-src 'self' blob: https://mnknqtsllfzivffquhnx.supabase.co; connect-src 'self' https://mnknqtsllfzivffquhnx.supabase.co wss://mnknqtsllfzivffquhnx.supabase.co https://www.facebook.com https://connect.facebook.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Palpites Mega-Sena</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,6 +24,7 @@
       <div class="acoes">
         <button id="btnGerar" class="claro" disabled>Gerar novos palpites</button>
         <button id="btnBuscar" class="vidro">Atualizar resultados</button>
+        <a href="#dicas" data-aba="dicas" class="btn-dicas"><span class="pulso" aria-hidden="true"></span>Dicas da semana em vídeo</a>
         <span id="status">Carregando...</span>
       </div>
     </div>
@@ -37,7 +38,6 @@
   <a href="#meus-jogos" data-aba="meus-jogos">Meus jogos</a>
   <a href="#estatisticas" data-aba="estatisticas">Estatísticas</a>
   <a href="#ferramentas" data-aba="ferramentas">Ferramentas</a>
-  <a href="#dicas" data-aba="dicas">Dicas da semana <span class="bonus">bônus</span></a>
   <a href="#assinatura" data-aba="assinatura">Assinatura</a>
 </div></nav>
 
@@ -144,26 +144,20 @@
   </section>
 
   <section class="aba" id="aba-dicas" hidden>
-    <div class="card dicas-topo">
-      <span class="tarja">Bônus do assinante</span>
-      <h2>Estratégias e dicas semanais</h2>
-      <p class="desc" style="margin:0">Toda semana: resumo dos sorteios, contagem para os grandes concursos, um fechamento pronto e dicas para organizar os jogos e gastar melhor. Nenhuma estratégia muda a chance de ganhar; elas ajudam a jogar com mais organização.</p>
+    <div class="dicas-cab">
+      <div><span class="tarja">Bônus do assinante</span><h2>Dicas da semana</h2><p class="m">Vídeos curtos com locução e legenda. Role para ver o próximo.</p></div>
+      <div id="dcFiltros" class="chips"></div>
     </div>
-    <div class="card"><h2>Contagem regressiva</h2><div id="dcContagens" class="contagens"></div></div>
+    <div class="card compacto"><div id="dcContagens" class="contagens"></div></div>
+    <div id="dcFeed" class="reels" aria-label="Feed de dicas"><p class="m vazio">Carregando...</p></div>
     <div class="card" id="dcAssine" hidden>
-      <h2>Quer receber as dicas toda semana?</h2>
-      <p class="desc">A dica abaixo é grátis. Assinantes recebem dicas novas toda semana, o resumo dos sorteios com ganhadores e prêmios, e um fechamento de 12 dezenas pronto para jogar.</p>
-      <div id="dcVitrine"></div>
-      <button type="button" data-ir="assinatura" style="margin-top:12px">Ver a assinatura</button>
+      <h2>Quer as dicas toda semana?</h2>
+      <p class="desc">O primeiro vídeo é grátis. Assinantes recebem vídeos e dicas novas toda semana, o resumo dos sorteios com ganhadores e prêmios, e um fechamento de 12 dezenas pronto para jogar.</p>
+      <button type="button" class="destaque" data-ir="assinatura">Ver a assinatura</button>
     </div>
     <div class="grid2">
       <div class="card" id="dcResumoCard" hidden><h2>Resumo da semana</h2><p class="desc">Atualiza sozinho depois de cada sorteio.</p><div id="dcResumo"><p class="m">Carregando...</p></div></div>
       <div class="card" id="dcFechCard" hidden><h2>Fechamento da semana</h2><div id="dcFech"><p class="m">Carregando...</p></div></div>
-    </div>
-    <div class="card">
-      <h2>Dicas e estratégias</h2>
-      <div id="dcFiltros" class="chips"></div>
-      <div id="dcFeed" class="feed"><p class="m">Carregando...</p></div>
     </div>
     <p class="aviso">As dicas organizam as apostas e os gastos; nenhuma delas aumenta a chance de acertar. Cada jogo simples tem 1 chance em 50.063.860. Jogue com moderação e só com dinheiro que não faz falta.</p>
   </section>
@@ -173,7 +167,7 @@
       <h2>Sua assinatura</h2>
       <p class="desc" id="assStatus">Carregando...</p>
       <div id="assPlanos" hidden>
-        <p class="m" style="margin:0 0 10px">Inclui o bônus <a href="#dicas">Dicas da semana</a>: estratégias, resumo dos sorteios e fechamento pronto, com post novo toda semana.</p>
+        <p class="m" style="margin:0 0 10px">Inclui o bônus <a href="#dicas" data-aba="dicas">Dicas da semana</a>: vídeos curtos com estratégias, resumo dos sorteios e fechamento pronto, com novidade toda semana.</p>
         <p class="preco"><span id="assDe" class="de" hidden></span> <span id="assPreco">—</span> <small>por mês</small></p>
         <div class="desconto" id="assComp">
           <p><b>Ganhe desconto:</b> compartilhe o site com o Lucky e pague <b id="assPrecoComp">R$ 12,90</b> por mês.</p>
@@ -229,6 +223,7 @@
 <script src="js/pixel.js"></script>
 <script src="js/comum.js"></script>
 <script src="js/compartilhar.js"></script>
+<a href="#dicas" data-aba="dicas" class="fab-dicas" aria-label="Dicas da semana em vídeo"><span class="pulso" aria-hidden="true"></span>Dicas</a>
 <script src="js/dicas.js"></script>
 <script>
 (async () => {
@@ -644,7 +639,7 @@ async function iniciar() {
     if (!localStorage.getItem(chave)) { pixel("Subscribe", { currency: "BRL" }); localStorage.setItem(chave, "1"); }
   }
   if (!ativo) {
-    document.querySelectorAll(".abas a").forEach(a => { if (a.dataset.aba !== "assinatura" && a.dataset.aba !== "dicas") a.hidden = true; });
+    document.querySelectorAll(".abas a").forEach(a => { if (a.dataset.aba !== "assinatura") a.hidden = true; });
     $("btnGerar").hidden = $("btnBuscar").hidden = true;
     $("status").textContent = "Assine para liberar os palpites, fechamentos, estatísticas e o conferidor.";
     $("ultTit").textContent = "Conteúdo para assinantes";
@@ -674,14 +669,17 @@ function abrirAba(nome) {
   if (!ABAS.includes(nome) || document.querySelector(`[data-aba="${nome}"]`).hidden) nome = document.querySelector(".abas a:not([hidden])").dataset.aba;
   for (const a of ABAS) {
     $("aba-" + a).hidden = a !== nome;
-    document.querySelector(`[data-aba="${a}"]`).setAttribute("aria-current", a === nome ? "page" : "false");
+    document.querySelectorAll(`[data-aba="${a}"]`).forEach(el => el.setAttribute("aria-current", a === nome ? "page" : "false"));
   }
+  document.body.classList.toggle("em-dicas", nome === "dicas");
+  if (nome !== "dicas") window.Dicas?.pausarTudo();
 }
-document.querySelector(".abas").onclick = e => {
-  const b = e.target.closest("[data-aba]"); if (!b) return;
+document.addEventListener("click", e => {
+  const b = e.target.closest("a[data-aba]"); if (!b) return;
   e.preventDefault(); abrirAba(b.dataset.aba);
   try { history.replaceState(null, "", "#" + b.dataset.aba); } catch (er) {}
-};
+  if (b.dataset.aba === "dicas") (matchMedia("(max-width:720px)").matches ? $("dcFeed") : document.querySelector(".abas")).scrollIntoView({ behavior: "smooth" });
+});
 window.addEventListener("hashchange", () => abrirAba(location.hash.slice(1)));
 abrirAba(location.hash.slice(1));
 

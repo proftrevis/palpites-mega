@@ -126,35 +126,107 @@ function desenharFechamento(hist, usarFechamento) {
   };
 }
 
-function cartaoPost(p, aberto) {
+// ---------- Feed vertical (estilo rede social): vídeos com som e legenda, e posts de texto
+let urls = {}, somLigado = false, obs = null, vitrine = [];
+const icone = { som: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+  mudo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.6 3 2.7-2.7-1.3-1.3-2.7 2.7-2.7-2.7-1.3 1.3 2.7 2.7-2.7 2.7 1.3 1.3 2.7-2.7 2.7 2.7 1.3-1.3z"/></svg>',
+  ler: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v2H4zm0 6h16v2H4zm0 6h10v2H4z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' };
+
+function metaPost(p) {
   const novo = Date.now() - new Date(p.publicado_em).getTime() < 7 * DIA;
-  return `<article class="post${p.fixado ? " fixo" : ""}">
-    <div class="post-meta"><span class="cat ${esc(p.categoria)}">${esc(CATS[p.categoria] || p.categoria)}</span>${p.gratis ? '<span class="cat gratis">Grátis</span>' : ""}${novo ? '<span class="cat novo">Novo</span>' : ""}<span class="m">${new Date(p.publicado_em).toLocaleDateString("pt-BR")}</span></div>
-    <h3>${esc(p.titulo)}</h3>
-    ${p.resumo ? `<p class="post-resumo">${esc(p.resumo)}</p>` : ""}
-    <details${aberto ? " open" : ""}><summary>Ler a dica</summary><div class="post-corpo">${md(p.corpo)}</div></details>
-  </article>`;
+  return `<div class="post-meta"><span class="cat ${esc(p.categoria)}">${esc(CATS[p.categoria] || p.categoria)}</span>${p.gratis ? '<span class="cat gratis">Grátis</span>' : ""}${novo ? '<span class="cat novo">Novo</span>' : ""}<span class="data">${new Date(p.publicado_em).toLocaleDateString("pt-BR")}</span></div>`;
+}
+function reel(p) {
+  const v = p.video && urls[p.video], capa = p.capa && urls[p.capa];
+  const folha = `<div class="reel-folha" hidden><div class="folha-in"><button type="button" class="folha-x" data-fechar aria-label="Fechar">×</button><h3>${esc(p.titulo)}</h3><div class="post-corpo">${md(p.corpo)}</div></div></div>`;
+  if (v) return `<article class="reel video" data-id="${p.id}">
+    <video playsinline loop muted preload="none" data-src="${esc(v)}"${capa ? ` poster="${esc(capa)}"` : ""} aria-label="${esc(p.titulo)}"></video>
+    <span class="reel-play" aria-hidden="true">${icone.play}</span>
+    <div class="reel-acoes"><button type="button" class="redondo" data-som aria-label="Ligar o som">${somLigado ? icone.som : icone.mudo}</button><button type="button" class="redondo" data-ler aria-label="Ler o texto da dica">${icone.ler}</button></div>
+    <div class="reel-info"><button type="button" class="ative-som" data-som${somLigado ? " hidden" : ""}>Toque para ouvir a locução</button>${metaPost(p)}<h3>${esc(p.titulo)}</h3></div>
+    <div class="reel-barra"><i></i></div>${folha}</article>`;
+  return `<article class="reel texto ${esc(p.categoria)}" data-id="${p.id}">
+    <div class="reel-texto">${metaPost(p)}<h3>${esc(p.titulo)}</h3>${p.resumo ? `<p>${esc(p.resumo)}</p>` : ""}<button type="button" class="claro" data-ler>Ler a dica</button></div>${folha}</article>`;
+}
+function reelTrancado(x) {
+  return `<article class="reel trancado"><div class="reel-texto"><span class="cadeado" aria-hidden="true">🔒</span>
+    <div class="post-meta"><span class="cat ${esc(x.categoria)}">${esc(CATS[x.categoria] || x.categoria)}</span><span class="cat">Assinantes</span></div>
+    <h3>${esc(x.titulo)}</h3><p>Dica exclusiva para assinantes. Toda semana entram vídeos e dicas novas.</p>
+    <button type="button" class="destaque" data-ir="assinatura">Assinar e liberar</button></div></article>`;
 }
 function desenharFeed() {
-  const lista = posts.filter(p => !filtro || p.categoria === filtro);
+  // Vídeos primeiro (como numa rede social), depois os posts de texto
+  const lista = posts.filter(p => !filtro || p.categoria === filtro)
+    .sort((a, b) => !!(b.video && urls[b.video]) - !!(a.video && urls[a.video]) || b.fixado - a.fixado || new Date(b.publicado_em) - new Date(a.publicado_em));
   const cats = [...new Set(posts.map(p => p.categoria))];
   document.getElementById("dcFiltros").innerHTML = cats.length > 1 ? [["", "Todas"], ...cats.map(c => [c, CATS[c] || c])]
     .map(([c, t]) => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c === filtro}">${esc(t)}</button>`).join("") : "";
-  document.getElementById("dcFeed").innerHTML = lista.length ? lista.map((p, i) => cartaoPost(p, i === 0 && !filtro)).join("") : '<p class="m">Nenhuma dica publicada ainda. Volte em breve.</p>';
+  const feed = document.getElementById("dcFeed");
+  const trancados = filtro ? vitrine.filter(x => x.categoria === filtro) : vitrine;
+  feed.innerHTML = lista.length || trancados.length ? lista.map(reel).join("") + trancados.map(reelTrancado).join("") : '<p class="m vazio">Nenhuma dica publicada ainda. Volte em breve.</p>';
+  feed.scrollTop = 0;
+  observar();
 }
+// Toca o vídeo que está na tela e pausa os outros
+function observar() {
+  obs?.disconnect();
+  obs = new IntersectionObserver(es => es.forEach(e => {
+    const vd = e.target.querySelector("video"); if (!vd) return;
+    if (e.isIntersecting && e.intersectionRatio >= .5) {
+      if (!vd.src) vd.src = vd.dataset.src;
+      vd.muted = !somLigado;
+      vd.play().then(() => e.target.classList.remove("pausado")).catch(() => e.target.classList.add("pausado"));
+    } else if (!vd.paused) vd.pause();
+  }), { threshold: [0, .5] });
+  document.querySelectorAll("#dcFeed .reel.video").forEach(r => {
+    const vd = r.querySelector("video"), barra = r.querySelector(".reel-barra i");
+    vd.ontimeupdate = () => { barra.style.width = (vd.currentTime / (vd.duration || 1) * 100) + "%"; };
+    obs.observe(r);
+  });
+}
+function cliqueFeed(e) {
+  const r = e.target.closest(".reel"); if (!r) return false;
+  const vd = r.querySelector("video");
+  if (e.target.closest("[data-fechar]") || e.target.classList.contains("reel-folha")) { r.querySelector(".reel-folha").hidden = true; if (vd) vd.play().catch(() => {}); return true; }
+  if (e.target.closest(".folha-in")) return false;
+  if (e.target.closest("[data-ler]")) { r.querySelector(".reel-folha").hidden = false; if (vd) vd.pause(); return true; }
+  if (e.target.closest("[data-som]")) {
+    somLigado = !somLigado;
+    document.querySelectorAll("#dcFeed .redondo[data-som]").forEach(b => { b.innerHTML = somLigado ? icone.som : icone.mudo; b.setAttribute("aria-label", somLigado ? "Desligar o som" : "Ligar o som"); });
+    document.querySelectorAll("#dcFeed video").forEach(v => v.muted = !somLigado);
+    document.querySelectorAll("#dcFeed .ative-som").forEach(b => b.hidden = somLigado);
+    if (vd && vd.paused) vd.play().catch(() => {});
+    return true;
+  }
+  if (vd && !e.target.closest("button,a")) {
+    if (vd.paused) { if (!vd.src) vd.src = vd.dataset.src; vd.play().then(() => r.classList.remove("pausado")).catch(() => {}); }
+    else { vd.pause(); r.classList.add("pausado"); }
+    return true;
+  }
+  return false;
+}
+async function assinarUrls(lista) {
+  const caminhos = [...new Set(lista.flatMap(p => [p.video, p.capa]).filter(Boolean))];
+  if (!caminhos.length) return;
+  const { data } = await sb.storage.from("videos").createSignedUrls(caminhos, 6 * 3600);
+  (data || []).forEach(x => { if (x.signedUrl && !x.error) urls[x.path] = x.signedUrl; });
+}
+function pausarTudo() { document.querySelectorAll("#dcFeed video").forEach(v => v.pause()); }
 
 async function iniciar({ ativo, hist = [], irPara, usarFechamento }) {
   const aba = document.getElementById("aba-dicas");
   aba.onclick = e => {
     const a = e.target.closest("[data-ir]"); if (a) { e.preventDefault(); irPara(a.dataset.ir); return; }
-    const c = e.target.closest("[data-cat]"); if (c) { filtro = c.dataset.cat; desenharFeed(); }
+    const c = e.target.closest("[data-cat]"); if (c) { filtro = c.dataset.cat; desenharFeed(); return; }
+    cliqueFeed(e);
   };
   for (const id of ["dcResumoCard", "dcFechCard"]) document.getElementById(id).hidden = !ativo;
   document.getElementById("dcAssine").hidden = ativo;
 
   const [cRes, pRes, xRes, vRes] = await Promise.all([
     sb.from("contagens").select("titulo,descricao,quando").order("quando"),
-    sb.from("dicas").select("id,titulo,categoria,resumo,corpo,gratis,fixado,publicado_em").order("fixado", { ascending: false }).order("publicado_em", { ascending: false }).limit(60),
+    sb.from("dicas").select("*").order("fixado", { ascending: false }).order("publicado_em", { ascending: false }).limit(60),
     ativo ? sb.from("resultados").select("concurso,ganhadores,acumulou,proximo_estimado,proximo_data,acumulado_virada").order("concurso", { ascending: false }).limit(12) : Promise.resolve({ data: [] }),
     ativo ? Promise.resolve({ data: [] }) : sb.rpc("dicas_vitrine"),
   ]);
@@ -169,18 +241,16 @@ async function iniciar({ ativo, hist = [], irPara, usarFechamento }) {
   clearInterval(timer); timer = setInterval(desenharContagens, 30e3);
 
   posts = pRes.data || [];
+  vitrine = ativo ? [] : (vRes.data || []);
+  await assinarUrls(posts);
   if (pRes.error) document.getElementById("dcFeed").innerHTML = '<p class="m">As dicas estarão disponíveis em breve.</p>';
   else desenharFeed();
 
   if (ativo) {
     desenharResumo(hist, xRes.error ? [] : xRes.data);
     desenharFechamento(hist, usarFechamento);
-  } else {
-    const v = vRes.data || [];
-    document.getElementById("dcVitrine").innerHTML = v.length
-      ? `<p class="m" style="margin:0 0 8px">Já publicadas para assinantes:</p><ul class="trancadas">${v.map(x => `<li><span aria-hidden="true">🔒</span> ${esc(x.titulo)} <small class="m">· ${esc(CATS[x.categoria] || x.categoria)}</small></li>`).join("")}</ul>` : "";
   }
 }
 
-window.Dicas = { iniciar, md, CATS, fechamentoDaSemana };
+window.Dicas = { iniciar, md, CATS, fechamentoDaSemana, pausarTudo };
 })();
