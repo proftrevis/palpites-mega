@@ -44,7 +44,8 @@ Deno.serve(async (req) => {
   const viaAlt = async () => {
     const todos: R[] = (await get(ALT)).map(conv);
     const maior = Math.max(...todos.map((t) => t.concurso));
-    return todos.filter((t) => t.concurso > temAte && t.concurso > maior - quantos);
+    // regrava também os últimos 10 já salvos, para completar prêmios e ganhadores
+    return todos.filter((t) => t.concurso > temAte - 10 && t.concurso > maior - quantos);
   };
   const viaCaixa = async (limite: number) => {
     const ultimo = conv(await get(CAIXA));
