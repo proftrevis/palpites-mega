@@ -49,5 +49,12 @@ supabase secrets set MP_WEBHOOK_SECRET=SUA_ASSINATURA_SECRETA_DO_WEBHOOK
 2. No SQL Editor: `update perfis set admin = true where email = 'seu@email.com';`
 3. No painel admin, clique em **Atualizar resultados agora** (carrega o histórico) e preencha preço e chave Pix em **Configurações**.
 
-### 5. Atualização automática dos resultados
+### 5. Aba "Dicas da semana" (bônus do assinante)
+1. No SQL Editor, cole o conteúdo de `supabase/migracao-dicas.sql` e clique em **Run**. Isso cria as tabelas de dicas e contagens e já publica os primeiros posts sobre a Mega da Virada 2026.
+2. Publique de novo a função de resultados para guardar ganhadores e prêmios de cada concurso: `supabase functions deploy resultados`.
+3. Para postar uma dica nova: **Painel admin > Dicas da semana**. Marque "Grátis" só nos posts de amostra para quem ainda não assinou.
+
+O resumo da semana, o fechamento da semana e a contagem para o próximo sorteio são automáticos.
+
+### 6. Atualização automática dos resultados
 O workflow `Atualizar resultados` roda todo dia às 21:30 e 23:30 (Brasília), usando a URL e a chave pública de `js/config.js`.

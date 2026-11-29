@@ -7,12 +7,31 @@ const ALT = "https://loteriascaixa-api.herokuapp.com/api/megasena";
 const H = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36", Accept: "application/json" };
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info" };
 
-type R = { concurso: number; data: string; dezenas: number[] };
+type R = { concurso: number; data: string; dezenas: number[]; [extra: string]: unknown };
+const num = (v: unknown) => (v === null || v === undefined || v === "" || isNaN(Number(v)) ? null : Number(v));
+// Prêmios e ganhadores (Caixa: listaRateioPremio; API alternativa: premiacoes). Usados no resumo da semana.
+const premios = (d: any) => {
+  const l = d.listaRateioPremio ?? d.premiacoes;
+  if (!Array.isArray(l) || !l.length) return null;
+  return l.map((p: any) => ({
+    faixa: Number(p.faixa),
+    acertos: String(p.descricaoFaixa ?? p.descricao ?? ""),
+    ganhadores: Number(p.numeroDeGanhadores ?? p.ganhadores ?? 0),
+    premio: num(p.valorPremio) ?? 0,
+  }));
+};
 const conv = (d: any): R => ({
   concurso: Number(d.numero ?? d.concurso),
   data: d.dataApuracao ?? d.data ?? "",
   dezenas: (d.listaDezenas ?? d.dezenas).map(Number),
+  ganhadores: premios(d),
+  acumulou: typeof (d.acumulado ?? d.acumulou) === "boolean" ? (d.acumulado ?? d.acumulou) : null,
+  proximo_estimado: num(d.valorEstimadoProximoConcurso),
+  proximo_data: d.dataProximoConcurso ?? null,
+  acumulado_virada: num(d.valorAcumuladoConcursoEspecial),
 });
+// Sem a migração das dicas (colunas novas), grava só o básico.
+const basico = ({ concurso, data, dezenas }: R) => ({ concurso, data, dezenas });
 const get = async (u: string) => { const r = await fetch(u, { headers: H }); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); };
 
 Deno.serve(async (req) => {
@@ -34,7 +53,8 @@ Deno.serve(async (req) => {
     for (let c = desde; c < ultimo.concurso; c++) lista.push(c);
     const out: R[] = [];
     for (let i = 0; i < lista.length; i += 8) out.push(...(await Promise.all(lista.slice(i, i + 8).map((c) => get(CAIXA + c).then(conv)))));
-    if (ultimo.concurso > temAte) out.push(ultimo);
+    // o último concurso é regravado mesmo se já existir: a Caixa às vezes publica o rateio depois do sorteio
+    if (ultimo.concurso >= temAte) out.push(ultimo);
     return out;
   };
   // Carga inicial grande: a API alternativa entrega tudo de uma vez. No dia a dia: Caixa.
@@ -42,8 +62,9 @@ Deno.serve(async (req) => {
   try { novos = grande ? await viaAlt() : await viaCaixa(400); }
   catch (_e) { novos = grande ? await viaCaixa(400) : await viaAlt(); }
   if (novos.length) {
-    const { error } = await sb.from("resultados").upsert(novos);
+    let { error } = await sb.from("resultados").upsert(novos);
+    if (error && /column/i.test(error.message)) ({ error } = await sb.from("resultados").upsert(novos.map(basico)));
     if (error) return new Response(JSON.stringify({ erro: error.message }), { status: 500, headers: cors });
   }
-  return new Response(JSON.stringify({ inseridos: novos.length }), { headers: { ...cors, "Content-Type": "application/json" } });
+  return new Response(JSON.stringify({ inseridos: novos.filter((n) => n.concurso > temAte).length }), { headers: { ...cors, "Content-Type": "application/json" } });
 });
