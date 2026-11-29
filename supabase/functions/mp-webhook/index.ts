@@ -29,8 +29,15 @@ Deno.serve(async (req) => {
   // Pix avulso: a fonte da verdade é a consulta ao Mercado Pago com o nosso token.
   if (tipo === "payment") {
     const pg = await (await fetch(`${MP}/v1/payments/${dataId}`, { headers: tok() })).json();
-    if (pg.status === "approved" && pg.payment_method_id === "pix") {
-      const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    if (pg.status === "approved" && pg.metadata?.origem === "checkout" && pg.external_reference) {
+      // Pagamento avulso do Checkout Pro (mp-checkout): registra o pedido e libera os dias, uma vez só.
+      await sb.from("pedidos_pix").upsert(
+        { user_id: pg.external_reference, valor: pg.transaction_amount, observacao: `Checkout Mercado Pago (${pg.payment_method_id})`, mp_payment_id: String(pg.id) },
+        { onConflict: "mp_payment_id", ignoreDuplicates: true },
+      );
+      await sb.rpc("pix_confirmado", { pagamento: String(pg.id) });
+    } else if (pg.status === "approved" && pg.payment_method_id === "pix") {
       await sb.rpc("pix_confirmado", { pagamento: String(pg.id) });
     }
     return new Response("ok", { status: 200 });

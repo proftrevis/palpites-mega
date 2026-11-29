@@ -157,7 +157,11 @@
             <h2>Cartão (Mercado Pago)</h2>
             <p class="desc">Renovação automática todo mês. Cancele quando quiser pelo Mercado Pago; o acesso continua até o fim do mês pago.</p>
             <button id="btnMP">Assinar com Mercado Pago</button>
+            <p class="m" style="margin:8px 0 0">Para a assinatura, entre no Mercado Pago com o <b>mesmo e-mail</b> desta conta (<span id="mpEmail"></span>).</p>
             <p id="mpMsg" class="msg"></p>
+            <p class="desc" style="margin:12px 0 8px">Não tem conta no Mercado Pago ou usa outro e-mail? Pague com cartão de crédito ou débito sem renovação automática (<span id="ckDias">30</span> dias por pagamento).</p>
+            <button id="btnCheckout" class="sec">Pagar com cartão sem conta</button>
+            <p id="ckMsg" class="msg"></p>
           </div>
           <div class="card" style="box-shadow:none">
             <h2>Pix</h2>
@@ -515,6 +519,8 @@ async function telaAssinatura(ativo = ultimoAtivo) {
   $("assPrecoComp").textContent = brl(cfg.preco_compartilhado || cfg.preco_mensal);
   $("assComp").hidden = comp;
   $("pixDias").textContent = cfg.dias_pix || "30";
+  $("ckDias").textContent = cfg.dias_pix || "30";
+  $("mpEmail").textContent = usuario.email || "";
   $("pixManual").hidden = !cfg.chave_pix;
   $("pixDados").innerHTML = cfg.chave_pix ? `Chave Pix: <b>${esc(cfg.chave_pix)}</b><br>Favorecido: ${esc(cfg.nome_pix || "")}<br>Valor: <b>${brl(cfg.preco)}</b>` : "Chave Pix ainda não configurada.";
   $("assPlanos").hidden = st === "bloqueada" || (ativo && st === "ativa" && a?.metodo === "mercadopago");
@@ -523,12 +529,24 @@ async function telaAssinatura(ativo = ultimoAtivo) {
   $("pixMsg").className = "msg ok";
   return cfg;
 }
-$("btnMP").onclick = async () => {
-  $("btnMP").disabled = true; $("mpMsg").className = "msg"; $("mpMsg").textContent = "Abrindo o Mercado Pago...";
-  const { data, error } = await sb.functions.invoke("mp-assinar");
-  if (error || !data?.link) { $("mpMsg").className = "msg erro"; $("mpMsg").textContent = "Não consegui iniciar o pagamento. Tente de novo ou use Pix."; $("btnMP").disabled = false; return; }
+// Abre o Mercado Pago pela função indicada; em caso de erro mostra o motivo (ajuda o suporte).
+async function abrirMP(funcao, botao, msg) {
+  $(botao).disabled = true; $(msg).className = "msg"; $(msg).textContent = "Abrindo o Mercado Pago...";
+  const { data, error } = await sb.functions.invoke(funcao);
+  if (error || !data?.link) {
+    let motivo = data?.detalhe || data?.erro || "";
+    try { const c = await error?.context?.json?.(); motivo = c?.detalhe || c?.erro || motivo; } catch { /* sem corpo */ }
+    if (typeof motivo !== "string") motivo = JSON.stringify(motivo);
+    console.error(funcao, error, motivo);
+    $(msg).className = "msg erro";
+    $(msg).textContent = "Não consegui iniciar o pagamento. Tente de novo ou use Pix." + (motivo ? ` (${motivo.slice(0, 160)})` : "");
+    $(botao).disabled = false; return;
+  }
+  pixel("InitiateCheckout", { currency: "BRL" });
   location.href = data.link;
-};
+}
+$("btnMP").onclick = () => abrirMP("mp-assinar", "btnMP", "mpMsg");
+$("btnCheckout").onclick = () => abrirMP("mp-checkout", "btnCheckout", "ckMsg");
 montarCompartilhar($("assRedes"));
 document.addEventListener("compartilhou", () => telaAssinatura());
 let pixTimer = null;

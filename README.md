@@ -31,6 +31,7 @@ supabase login
 supabase link --project-ref SEU_PROJECT_REF
 supabase functions deploy resultados
 supabase functions deploy mp-assinar
+supabase functions deploy mp-checkout
 supabase functions deploy mp-webhook --no-verify-jwt
 supabase secrets set SITE_URL=https://palpitesmega.com.br
 supabase secrets set MP_ACCESS_TOKEN=SEU_ACCESS_TOKEN_DO_MERCADO_PAGO

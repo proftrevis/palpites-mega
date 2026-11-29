@@ -31,8 +31,13 @@ Deno.serve(async (req) => {
     }),
   });
   const mp = await r.json();
-  if (!r.ok) return json({ erro: "Mercado Pago recusou", detalhe: mp?.message ?? mp }, 502);
-  await admin.from("assinaturas").update({ status: "pendente", metodo: "mercadopago", mp_preapproval_id: mp.id, atualizado_em: new Date().toISOString() })
+  if (!r.ok || !mp?.init_point) {
+    console.error("mp-assinar recusado", r.status, JSON.stringify(mp));
+    return json({ erro: "Mercado Pago recusou", detalhe: mp?.message ?? mp }, 502);
+  }
+  // Guarda o id da assinatura, mas não marca "pendente" só por ter clicado: quem desiste no meio
+  // continuaria vendo "Aguardando confirmação". O status muda quando o webhook confirmar.
+  await admin.from("assinaturas").update({ mp_preapproval_id: mp.id, atualizado_em: new Date().toISOString() })
     .eq("user_id", user.id).neq("status", "ativa");
   return json({ link: mp.init_point });
 });
