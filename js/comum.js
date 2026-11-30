@@ -9,3 +9,15 @@ window.lerConfig = async () => {
   return Object.fromEntries((data || []).map(c => [c.chave, c.valor]));
 };
 window.sessao = async () => (await sb.auth.getSession()).data.session;
+// Planos de pagamento único (sem renovação automática). O desconto de compartilhamento vale no plano de 3 meses.
+window.planos = (cfg, comp = false) => {
+  const cheio = Number(cfg.preco_trimestral || 19.9), anual = Number(cfg.preco_anual || 59.9);
+  const tri = comp ? Number(cfg.preco_compartilhado || cheio) : cheio;
+  const diasTri = Number(cfg.dias_trimestral || 90), diasAno = Number(cfg.dias_anual || 365);
+  const porMes = (v, dias) => v / Math.max(1, Math.round(dias / 30));
+  return {
+    trimestral: { nome: "3 meses", preco: tri, cheio, dias: diasTri, mes: porMes(tri, diasTri) },
+    anual: { nome: "1 ano", preco: anual, dias: diasAno, mes: porMes(anual, diasAno),
+      economia: Math.max(0, Math.round((1 - anual / (cheio * diasAno / diasTri)) * 100)) },
+  };
+};

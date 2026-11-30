@@ -1,4 +1,5 @@
-// Recebe os avisos do Mercado Pago e atualiza a assinatura.
+// Recebe os avisos do Mercado Pago: pagamentos únicos (Pix e Checkout) e as assinaturas mensais antigas,
+// que continuam valendo para quem já assinou até a pessoa cancelar.
 // Publicar com: supabase functions deploy mp-webhook --no-verify-jwt
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
@@ -33,7 +34,11 @@ Deno.serve(async (req) => {
     if (pg.status === "approved" && pg.metadata?.origem === "checkout" && pg.external_reference) {
       // Pagamento avulso do Checkout Pro (mp-checkout): registra o pedido e libera os dias, uma vez só.
       await sb.from("pedidos_pix").upsert(
-        { user_id: pg.external_reference, valor: pg.transaction_amount, observacao: `Checkout Mercado Pago (${pg.payment_method_id})`, mp_payment_id: String(pg.id) },
+        {
+          user_id: pg.external_reference, valor: pg.transaction_amount, mp_payment_id: String(pg.id),
+          plano: pg.metadata?.plano === "anual" ? "anual" : "trimestral",
+          observacao: `Checkout Mercado Pago (${pg.payment_method_id}), ${pg.metadata?.plano === "anual" ? "anual" : "3 meses"}`,
+        },
         { onConflict: "mp_payment_id", ignoreDuplicates: true },
       );
       await sb.rpc("pix_confirmado", { pagamento: String(pg.id) });

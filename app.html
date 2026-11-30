@@ -8,7 +8,7 @@
 <title>Palpites Mega-Sena</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Great+Vibes&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=8">
+<link rel="stylesheet" href="css/estilo.css?v=9">
 <link rel="icon" href="img/icone.png">
 <meta name="theme-color" content="#04140c">
 </head>
@@ -38,10 +38,11 @@
   <a href="#meus-jogos" data-aba="meus-jogos">Meus jogos</a>
   <a href="#estatisticas" data-aba="estatisticas">Estatísticas</a>
   <a href="#ferramentas" data-aba="ferramentas">Ferramentas</a>
-  <a href="#assinatura" data-aba="assinatura">Assinatura</a>
+  <a href="#assinatura" data-aba="assinatura">Meu acesso</a>
 </div></nav>
 
 <main>
+  <div class="aviso-renovar" id="avisoRenovar" hidden></div>
   <section class="aba" id="aba-palpites">
     <div class="card">
       <h2>Seus 6 jogos</h2>
@@ -153,7 +154,7 @@
     <div class="card" id="dcAssine" hidden>
       <h2>Quer as dicas toda semana?</h2>
       <p class="desc">O primeiro vídeo é grátis. Assinantes recebem vídeos e dicas novas toda semana, o resumo dos sorteios com ganhadores e prêmios, e um fechamento de 12 dezenas pronto para jogar.</p>
-      <button type="button" class="destaque" data-ir="assinatura">Ver a assinatura</button>
+      <button type="button" class="destaque" data-ir="assinatura">Ver os planos</button>
     </div>
     <div class="grid2">
       <div class="card" id="dcResumoCard" hidden><h2>Resumo da semana</h2><p class="desc">Atualiza sozinho depois de cada sorteio.</p><div id="dcResumo"><p class="m">Carregando...</p></div></div>
@@ -164,29 +165,27 @@
 
   <section class="aba" id="aba-assinatura" hidden>
     <div class="card">
-      <h2>Sua assinatura</h2>
+      <h2>Seu acesso</h2>
       <p class="desc" id="assStatus">Carregando...</p>
       <div id="assPlanos" hidden>
         <p class="m" style="margin:0 0 10px">Inclui o bônus <a href="#dicas" data-aba="dicas">Dicas da semana</a>: vídeos curtos com estratégias, resumo dos sorteios e fechamento pronto, com novidade toda semana.</p>
-        <p class="preco"><span id="assDe" class="de" hidden></span> <span id="assPreco">—</span> <small>por mês</small></p>
+        <p class="desc"><b>Pagamento único, sem mensalidade e sem renovação automática.</b> Quando o acesso acabar, você renova só se quiser. Se ainda tiver dias sobrando, os novos dias são somados.</p>
+        <div class="planos" role="radiogroup" aria-label="Escolha o plano">
+          <label class="op"><input type="radio" name="plano" value="trimestral" checked> <strong>3 meses</strong>
+            <p class="preco-plano"><span id="pTriDe" class="de" hidden></span> <b id="pTri">—</b></p>
+            <p class="m" id="pTriMes"></p></label>
+          <label class="op"><input type="radio" name="plano" value="anual"> <strong>1 ano</strong> <span class="selo" id="pAnoEco" hidden></span>
+            <p class="preco-plano"><b id="pAno">—</b></p>
+            <p class="m" id="pAnoMes"></p></label>
+        </div>
         <div class="desconto" id="assComp">
-          <p><b>Ganhe desconto:</b> compartilhe o site com o Lucky e pague <b id="assPrecoComp">R$ 12,90</b> por mês.</p>
+          <p><b>Ganhe desconto:</b> compartilhe o site com o Lucky e pague <b id="assPrecoComp">R$ 12,90</b> nos 3 meses de acesso.</p>
           <div id="assRedes"></div>
         </div>
         <div class="grid2" style="margin-top:16px">
           <div class="card" style="box-shadow:none">
-            <h2>Cartão (Mercado Pago)</h2>
-            <p class="desc">Renovação automática todo mês. Cancele quando quiser pelo Mercado Pago; o acesso continua até o fim do mês pago.</p>
-            <button id="btnMP">Assinar com Mercado Pago</button>
-            <p class="m" style="margin:8px 0 0">Para a assinatura, entre no Mercado Pago com o <b>mesmo e-mail</b> desta conta (<span id="mpEmail"></span>).</p>
-            <p id="mpMsg" class="msg"></p>
-            <p class="desc" style="margin:12px 0 8px">Não tem conta no Mercado Pago ou usa outro e-mail? Pague com cartão de crédito ou débito sem renovação automática (<span id="ckDias">30</span> dias por pagamento).</p>
-            <button id="btnCheckout" class="sec">Pagar com cartão sem conta</button>
-            <p id="ckMsg" class="msg"></p>
-          </div>
-          <div class="card" style="box-shadow:none">
             <h2>Pix</h2>
-            <p class="desc">Pague por Pix pelo Mercado Pago e o acesso é liberado sozinho em instantes (<span id="pixDias">30</span> dias por pagamento, sem renovação automática).</p>
+            <p class="desc">Pague por Pix pelo Mercado Pago e o acesso é liberado sozinho em instantes.</p>
             <button id="btnPixMP">Gerar Pix</button>
             <div id="pixQR" class="pixqr" hidden>
               <img id="pixImg" alt="QR Code do Pix" width="220" height="220">
@@ -204,14 +203,20 @@
               </div>
             </details>
           </div>
+          <div class="card" style="box-shadow:none">
+            <h2>Cartão</h2>
+            <p class="desc">Crédito ou débito pelo Mercado Pago, sem precisar ter conta lá. É cobrado uma vez só.</p>
+            <button id="btnCheckout">Pagar com cartão</button>
+            <p id="ckMsg" class="msg"></p>
+          </div>
         </div>
       </div>
     </div>
     <div class="card" id="reembolso">
       <h2>Reembolso e atendimento</h2>
-      <p class="desc">Você pode pedir o reembolso integral em até 7 dias após o pagamento. Depois disso, é só cancelar: o acesso continua até o fim do período pago. Use este formulário também para dúvidas ou pedidos sobre os seus dados. A Equipe Palpites Mega responde pelo e-mail da sua conta; se não encontrar a resposta, confira a caixa de spam.</p>
+      <p class="desc">Você pode pedir o reembolso integral em até 7 dias após o pagamento. Não há mensalidade nem cobrança automática: o acesso vale até o fim do período pago. Use este formulário também para dúvidas ou pedidos sobre os seus dados. A Equipe Palpites Mega responde pelo e-mail da sua conta; se não encontrar a resposta, confira a caixa de spam.</p>
       <div class="form">
-        <label>Escreva sua mensagem<textarea id="reembMotivo" maxlength="1000" rows="3" placeholder="Ex.: quero o reembolso porque assinei por engano"></textarea></label>
+        <label>Escreva sua mensagem<textarea id="reembMotivo" maxlength="1000" rows="3" placeholder="Ex.: quero o reembolso porque paguei por engano"></textarea></label>
         <button id="btnReemb" class="sec">Enviar pedido</button>
         <p id="reembMsg" class="msg" role="status"></p>
       </div>
@@ -221,10 +226,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/pixel.js"></script>
-<script src="js/comum.js"></script>
+<script src="js/comum.js?v=9"></script>
 <script src="js/compartilhar.js"></script>
 <a href="#dicas" data-aba="dicas" class="fab-dicas" aria-label="Dicas da semana em vídeo"><span class="pulso" aria-hidden="true"></span>Dicas</a>
-<script src="js/dicas.js?v=8"></script>
+<script src="js/dicas.js?v=9"></script>
 <script>
 (async () => {
 const HIST = 100;
@@ -526,36 +531,53 @@ $("multTab").innerHTML = Array.from({ length: 15 }, (_, i) => i + 6).map(n => {
 let usuario = null;
 $("btnSair").onclick = async () => { await sb.auth.signOut(); location.href = "index.html"; };
 let ultimoAtivo = false;
+const planoEscolhido = () => document.querySelector('input[name="plano"]:checked')?.value === "anual" ? "anual" : "trimestral";
 async function telaAssinatura(ativo = ultimoAtivo) {
   ultimoAtivo = ativo;
   const cfg = await lerConfig();
   const { data: a } = await sb.from("assinaturas").select("*").eq("user_id", usuario.id).maybeSingle();
   const st = a?.status || "inativa";
   const fim = a?.expira_em ? ` até ${dataBR(a.expira_em)}` : "";
-  const txt = { ativa: `Ativa${fim} (${a?.metodo || ""}).`, cancelada: `Cancelada; acesso${fim}.`, pendente: "Aguardando confirmação do pagamento.", bloqueada: "Bloqueada. Fale com o suporte.", inativa: "Você ainda não tem uma assinatura ativa." }[st] || st;
-  $("assStatus").innerHTML = `<span class="selo ${esc(st)}">${esc(st)}</span> ${esc(txt)}`;
+  const faltam = a?.expira_em ? Math.ceil((new Date(a.expira_em) - new Date()) / 864e5) : null;
+  const assinaturaAntiga = st === "ativa" && a?.metodo === "mercadopago";
+  const txt = {
+    ativa: assinaturaAntiga ? `Assinatura mensal do Mercado Pago ativa${fim}. Ela continua até você cancelar; depois, é só escolher um plano aqui.`
+      : `Acesso liberado${fim}` + (faltam != null && faltam >= 0 ? ` (${faltam === 1 ? "falta 1 dia" : `faltam ${faltam} dias`}).` : "."),
+    cancelada: `Acesso${fim}.`, pendente: "Aguardando confirmação do pagamento.", bloqueada: "Bloqueado. Fale com o suporte.",
+    inativa: "Você ainda não tem acesso. Escolha um plano abaixo.",
+  }[st] || st;
+  const selo = { ativa: "ativo", cancelada: "cancelado", pendente: "pendente", bloqueada: "bloqueado", inativa: "sem acesso" }[st] || st;
+  $("assStatus").innerHTML = `<span class="selo ${esc(st)}">${esc(selo)}</span> ${esc(txt)}`;
+  // Aviso de renovação: 7 dias antes de vencer (quem tem a assinatura antiga renova sozinho)
+  const vencendo = ativo && !assinaturaAntiga && faltam != null && faltam >= 0 && faltam <= 7;
+  $("avisoRenovar").hidden = !vencendo;
+  if (vencendo) $("avisoRenovar").innerHTML = `<b>${faltam <= 1 ? "Seu acesso vence amanhã." : `Seu acesso vence em ${faltam} dias.`}</b> Renove agora e os novos dias são somados aos que você ainda tem. <a href="#assinatura" data-aba="assinatura">Renovar</a>`;
   const { data: perfil } = await sb.from("perfis").select("compartilhou_em").eq("id", usuario.id).maybeSingle();
   const comp = await sincronizarCompartilhamento(perfil);
-  cfg.preco = comp ? cfg.preco_compartilhado || cfg.preco_mensal : cfg.preco_mensal;
-  $("assPreco").textContent = brl(cfg.preco);
-  $("assDe").hidden = !comp; $("assDe").textContent = brl(cfg.preco_mensal);
-  $("assPrecoComp").textContent = brl(cfg.preco_compartilhado || cfg.preco_mensal);
+  const P = planos(cfg, comp);
+  $("pTri").textContent = brl(P.trimestral.preco);
+  $("pTriDe").hidden = !comp || P.trimestral.preco >= P.trimestral.cheio; $("pTriDe").textContent = brl(P.trimestral.cheio);
+  $("pTriMes").textContent = `${P.trimestral.dias} dias · ${brl(P.trimestral.mes)} por mês`;
+  $("pAno").textContent = brl(P.anual.preco);
+  $("pAnoMes").textContent = `${P.anual.dias} dias · ${brl(P.anual.mes)} por mês`;
+  $("pAnoEco").hidden = !P.anual.economia; $("pAnoEco").textContent = `economize ${P.anual.economia}%`;
+  $("assPrecoComp").textContent = brl(planos(cfg, true).trimestral.preco);
   $("assComp").hidden = comp;
-  $("pixDias").textContent = cfg.dias_pix || "30";
-  $("ckDias").textContent = cfg.dias_pix || "30";
-  $("mpEmail").textContent = usuario.email || "";
+  cfg.plano = planoEscolhido();
+  cfg.preco = P[cfg.plano].preco;
   $("pixManual").hidden = !cfg.chave_pix;
-  $("pixDados").innerHTML = cfg.chave_pix ? `Chave Pix: <b>${esc(cfg.chave_pix)}</b><br>Favorecido: ${esc(cfg.nome_pix || "")}<br>Valor: <b>${brl(cfg.preco)}</b>` : "Chave Pix ainda não configurada.";
-  $("assPlanos").hidden = st === "bloqueada" || (ativo && st === "ativa" && a?.metodo === "mercadopago");
+  $("pixDados").innerHTML = cfg.chave_pix ? `Chave Pix: <b>${esc(cfg.chave_pix)}</b><br>Favorecido: ${esc(cfg.nome_pix || "")}<br>Valor: <b>${brl(cfg.preco)}</b> (${esc(P[cfg.plano].nome)})` : "Chave Pix ainda não configurada.";
+  $("assPlanos").hidden = st === "bloqueada" || (ativo && assinaturaAntiga);
   const { data: ped } = await sb.from("pedidos_pix").select("status,criado_em").eq("user_id", usuario.id).eq("status", "aguardando").is("mp_payment_id", null).limit(1);
   if (ped?.length) $("pixMsg").textContent = `Pix avisado em ${dataBR(ped[0].criado_em)}, aguardando aprovação.`;
   $("pixMsg").className = "msg ok";
   return cfg;
 }
+document.querySelectorAll('input[name="plano"]').forEach(r => r.addEventListener("change", () => { $("pixQR").hidden = true; $("btnPixMP").textContent = "Gerar Pix"; telaAssinatura(); }));
 // Abre o Mercado Pago pela função indicada; em caso de erro mostra o motivo (ajuda o suporte).
 async function abrirMP(funcao, botao, msg) {
   $(botao).disabled = true; $(msg).className = "msg"; $(msg).textContent = "Abrindo o Mercado Pago...";
-  const { data, error } = await sb.functions.invoke(funcao);
+  const { data, error } = await sb.functions.invoke(funcao, { body: { plano: planoEscolhido() } });
   if (error || !data?.link) {
     let motivo = data?.detalhe || data?.erro || "";
     try { const c = await error?.context?.json?.(); motivo = c?.detalhe || c?.erro || motivo; } catch { /* sem corpo */ }
@@ -568,19 +590,18 @@ async function abrirMP(funcao, botao, msg) {
   pixel("InitiateCheckout", { currency: "BRL" });
   location.href = data.link;
 }
-$("btnMP").onclick = () => abrirMP("mp-assinar", "btnMP", "mpMsg");
 $("btnCheckout").onclick = () => abrirMP("mp-checkout", "btnCheckout", "ckMsg");
 montarCompartilhar($("assRedes"));
 document.addEventListener("compartilhou", () => telaAssinatura());
 let pixTimer = null;
 $("btnPixMP").onclick = async () => {
   $("btnPixMP").disabled = true; $("pixMsg").className = "msg"; $("pixMsg").textContent = "Gerando o Pix...";
-  const { data, error } = await sb.functions.invoke("mp-pix");
+  const { data, error } = await sb.functions.invoke("mp-pix", { body: { plano: planoEscolhido() } });
   $("btnPixMP").disabled = false;
   if (error || !data?.copia_cola) { $("pixMsg").className = "msg erro"; $("pixMsg").textContent = "Não consegui gerar o Pix agora. Tente de novo em instantes."; return; }
   $("pixImg").src = "data:image/png;base64," + data.qr_base64;
   $("pixCola").value = data.copia_cola;
-  $("pixValor").textContent = "Valor: " + brl(data.valor);
+  $("pixValor").textContent = "Valor: " + brl(data.valor) + (data.dias ? ` (${data.dias} dias)` : "");
   $("pixQR").hidden = false; $("btnPixMP").textContent = "Gerar outro Pix";
   $("pixMsg").textContent = "Aguardando o pagamento... esta tela atualiza sozinha. O código vale por 1 hora.";
   clearInterval(pixTimer);
@@ -603,7 +624,7 @@ $("btnCopiarPix").onclick = async () => {
 };
 $("btnPix").onclick = async () => {
   const cfg = await telaAssinatura();
-  const { error } = await sb.from("pedidos_pix").insert({ user_id: usuario.id, valor: Number(cfg.preco), observacao: $("pixObs").value.slice(0, 200) });
+  const { error } = await sb.from("pedidos_pix").insert({ user_id: usuario.id, valor: Number(cfg.preco), plano: cfg.plano, observacao: $("pixObs").value.slice(0, 200) });
   $("pixMsg").className = error ? "msg erro" : "msg ok";
   $("pixMsg").textContent = error ? "Não consegui registrar: " + error.message : "Recebido! Seu acesso será liberado assim que o Pix for conferido.";
 };
@@ -641,7 +662,7 @@ async function iniciar() {
   if (!ativo) {
     document.querySelectorAll(".abas a").forEach(a => { if (a.dataset.aba !== "assinatura") a.hidden = true; });
     $("btnGerar").hidden = $("btnBuscar").hidden = true;
-    $("status").textContent = "Assine para liberar os palpites, fechamentos, estatísticas e o conferidor.";
+    $("status").textContent = "Escolha um plano para liberar os palpites, fechamentos, estatísticas e o conferidor.";
     $("ultTit").textContent = "Conteúdo para assinantes";
     abrirAba(location.hash === "#dicas" ? "dicas" : "assinatura");
     Dicas.iniciar({ ativo: false, irPara });

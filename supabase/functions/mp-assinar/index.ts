@@ -1,3 +1,5 @@
+// DESATIVADA: o site agora vende só planos de pagamento único (mp-pix e mp-checkout).
+// Fica no repositório como referência; quem já tinha assinatura segue sendo atualizado pelo mp-webhook.
 // Cria a assinatura mensal no Mercado Pago para o usuário logado e devolve o link de pagamento.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
@@ -11,6 +13,7 @@ Deno.serve(async (req) => {
   const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
   const { data: { user } } = await admin.auth.getUser(jwt);
   if (!user) return json({ erro: "faça login" }, 401);
+  return json({ erro: "A assinatura mensal foi substituída pelos planos de 3 meses e anual." }, 410);
 
   const { data: cfg } = await admin.from("config").select("chave,valor");
   const valor = (k: string, padrao: string) => Number(cfg?.find((c) => c.chave === k)?.valor || padrao);

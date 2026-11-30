@@ -153,7 +153,7 @@ function reelTrancado(x) {
   return `<article class="reel trancado"><div class="reel-texto"><span class="cadeado" aria-hidden="true">🔒</span>
     <div class="post-meta"><span class="cat ${esc(x.categoria)}">${esc(CATS[x.categoria] || x.categoria)}</span><span class="cat">Assinantes</span></div>
     <h3>${esc(x.titulo)}</h3><p>Dica exclusiva para assinantes. Toda semana entram vídeos e dicas novas.</p>
-    <button type="button" class="destaque" data-ir="assinatura">Assinar e liberar</button></div></article>`;
+    <button type="button" class="destaque" data-ir="assinatura">Liberar acesso</button></div></article>`;
 }
 function desenharFeed() {
   // Vídeos primeiro (como numa rede social), depois os posts de texto
