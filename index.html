@@ -48,10 +48,10 @@
         <div>
           <span class="tarja">Desconto de divulgação</span>
           <h2>Compartilhe e pague menos</h2>
-          <p>Mostre o Lucky para os amigos em qualquer rede social e assine por um preço especial, todo mês.</p>
-          <div class="valores"><s id="precoDe">R$ 19,90</s><b id="precoPor">R$ 12,90</b><small>por mês</small></div>
+          <p>Mostre o Lucky para os amigos em qualquer rede social e pague um preço especial nos 3 meses de acesso.</p>
+          <div class="valores"><s id="precoDe">R$ 19,90</s><b id="precoPor">R$ 12,90</b><small>por 3 meses</small></div>
           <div id="redes"></div>
-          <p class="ok-desc">Desconto liberado! Crie sua conta neste navegador e o preço especial já aparece na assinatura.</p>
+          <p class="ok-desc">Desconto liberado! Crie sua conta neste navegador e o preço especial já aparece na hora de pagar.</p>
         </div>
         <img src="img/compartilhar.jpg" alt="Arte do Lucky para compartilhar" loading="lazy" width="896" height="1120">
       </div>
@@ -76,9 +76,10 @@
           </div>
         </div>
         <div>
-          <h2>Plano mensal</h2>
-          <p class="preco"><span id="preco">—</span> <small>por mês</small></p>
-          <p class="desc">Cartão com renovação automática pelo Mercado Pago, ou Pix. Cancele quando quiser. Quem compartilha o site paga <b id="precoComp2">R$ 12,90</b>.</p>
+          <h2>Acesso de 3 meses</h2>
+          <p class="preco"><span id="preco">—</span> <small>por 3 meses</small></p>
+          <p class="desc"><b id="precoMes">Menos de R$ 7 por mês.</b> Pagamento único no Pix ou no cartão, <b>sem mensalidade e sem renovação automática</b>. Quando acabar, renova só se quiser. Quem compartilha o site paga <b id="precoComp2">R$ 12,90</b>.</p>
+          <p class="desc">Ou o <b>plano anual</b> por <b id="precoAnual">R$ 59,90</b> (<span id="anualMes">R$ 4,99 por mês</span>).</p>
           <p class="aviso">Este serviço organiza e analisa jogos; não aumenta a chance de ganhar. Cada sorteio é independente e toda combinação tem a mesma chance, 1 em 50.063.860. Proibido para menores de 18 anos. Jogue com moderação.</p>
         </div>
       </div>
@@ -89,7 +90,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/pixel.js"></script>
-<script src="js/comum.js"></script>
+<script src="js/comum.js?v=9"></script>
 <script src="js/compartilhar.js"></script>
 <script>
 (async () => {
@@ -115,11 +116,14 @@ $("mEnt").onclick = () => setModo("entrar");
 const msg = (t, ok) => { $("msg").textContent = t; $("msg").className = "msg " + (ok ? "ok" : "erro"); };
 
 const cfg = await lerConfig();
-const pComp = cfg.preco_compartilhado || cfg.preco_mensal;
-$("preco").textContent = brl(cfg.preco_mensal);
-$("precoDe").textContent = brl(cfg.preco_mensal);
+const P = planos(cfg), pComp = planos(cfg, true).trimestral.preco;
+const menosDe = v => `Menos de R$ ${Math.ceil(v + 0.001)} por mês.`;
+$("preco").textContent = $("precoDe").textContent = brl(P.trimestral.preco);
 $("precoPor").textContent = $("precoComp2").textContent = brl(pComp);
-$("precoHero").innerHTML = `<s>${brl(cfg.preco_mensal)}</s> <b>${brl(pComp)}</b> por mês compartilhando`;
+$("precoMes").textContent = menosDe(P.trimestral.mes);
+$("precoAnual").textContent = brl(P.anual.preco);
+$("anualMes").textContent = `${brl(P.anual.mes)} por mês`;
+$("precoHero").innerHTML = `<b>${brl(P.trimestral.preco)}</b> por 3 meses de acesso · sem mensalidade`;
 montarCompartilhar($("redes"));
 const marcar = () => $("desconto").classList.toggle("liberado", jaCompartilhou());
 marcar(); document.addEventListener("compartilhou", marcar);

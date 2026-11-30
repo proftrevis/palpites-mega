@@ -252,3 +252,10 @@ body.em-dicas .fab-dicas{display:none}
 @media(max-width:600px){.reels{height:calc(100svh - 16px);border-radius:16px;margin-left:-6px;margin-right:-6px}.reel-texto h3{font-size:30px}}
 .ative-som{min-height:34px;padding:0 14px;margin-bottom:10px;font-size:13px;border-radius:999px;background:rgba(255,255,255,.92);color:#111}
 .ative-som[hidden]{display:none}
+/* planos de pagamento único e aviso de renovação */
+.planos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.planos .op .selo{vertical-align:middle;margin-left:4px}
+.preco-plano{display:flex;align-items:baseline;gap:8px;margin:8px 0 2px!important}.preco-plano b{font-size:30px;font-weight:800;line-height:1}.preco-plano .de{font-size:17px}
+.aviso-renovar{margin:0 0 16px;padding:14px 18px;border-radius:16px;background:light-dark(#fff3d6,#3a2d0c);color:light-dark(#6b4500,#ffe2a3);border:1px solid rgba(244,183,64,.5)}
+.aviso-renovar[hidden]{display:none}.aviso-renovar a{font-weight:800;color:inherit;margin-left:6px}
+@media(max-width:520px){.planos{grid-template-columns:1fr}}
